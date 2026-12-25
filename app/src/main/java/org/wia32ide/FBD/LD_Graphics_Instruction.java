@@ -402,26 +402,7 @@ public FBD lastfbd;
     }
 
 
-    public void INF(FBD item)
-    {
-        item.x = 50;
-        item.y = y;
 
-        String fntsz = item.instruction.operands.get(0);
-        int fontsize = Integer.parseInt(fntsz);
-        String colorn = "#" + item.instruction.operands.get(1);
-        String inf = item.instruction.operands.get(2);
-        inf = inf.substring(1, inf.length() - 1);
-
-        Figures fgrs = new Figures(item.ld_unit,FigureType.TEXT, new Point(50, item.y + 15), colorn, inf, new StrokeParam(fontsize));
-
-        item.setWidth(fgrs.Draw(graphics, 0, 0));
-        item.setHeight(fontsize + 15);
-        y = item.y + item.getHeight();
-
-        if (Ymax < y) { Ymax = y; }
-        if (Xmax < (x + item.getWidth())) { Xmax = x + item.getWidth() + 20; }
-    }
 
 
     public void SRG(FBD item)
@@ -438,6 +419,51 @@ public FBD lastfbd;
 
     }
 
+public void INF(FBD item) {
+    item.x = 50;
+    item.y = y;
+
+    int fontsize = 12; 
+     String inf = "NULL";
+     String colorn ="#333333";
+    if (item.instruction != null && item.instruction.operands != null && !item.instruction.operands.isEmpty()) {
+        String fntsz = item.instruction.operands.get(0);
+        if (fntsz != null) {
+            try {
+                fontsize = Integer.parseInt(fntsz.trim()); 
+                colorn = "#" + item.instruction.operands.get(1);
+                inf = item.instruction.operands.get(2);
+                inf = inf.substring(1, inf.length() - 1);
+            } catch (NumberFormatException e) {
+
+            }
+        }
+    }
+
+    
+
+
+    Figures fgrs = new Figures(
+        item.ld_unit,
+        FigureType.TEXT,
+        new Point(50, item.y + 15),
+        colorn,
+        inf,
+        new StrokeParam(fontsize)
+    );
+
+    item.setWidth(fgrs.Draw(graphics, 0, 0));
+    item.setHeight(fontsize + 15);
+    y = item.y + item.getHeight();
+
+    if (Ymax < y) {
+        Ymax = y;
+    }
+    if (Xmax < (x + item.getWidth())) {
+        Xmax = x + item.getWidth() + 20;
+    }
+
+}
 
 public void ERG(FBD item)
 {

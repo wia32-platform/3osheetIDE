@@ -2,6 +2,7 @@
 package org.wia32ide.TabButtAction;
 
 import org.wia32ide.App;
+import org.wia32ide.LDscript.LDRange;
 import org.wia32ide.Project.Task;
 
 public class AddRung {
@@ -29,7 +30,7 @@ public class AddRung {
                     undexchar = App.session().selectedFbdStart.instruction.EndIndex;
                 }
                 sb.insert(undexchar,"@SRG(); @NOP();  @ENRG(); "); 
-                            task.updateProgram(sb.toString());
+                if(LDRange.keepsInfFirst(program, sb.toString())){task.updateProgram(sb.toString());}
                 
             }
             App.session().selectedFbdStart=null;

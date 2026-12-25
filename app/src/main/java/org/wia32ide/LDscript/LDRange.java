@@ -52,10 +52,34 @@ public final class LDRange {
     }
 
     /**
+     * The order of a rung: only SRG or another INF may stand before an INF.
+     *
+     * @return false if the change from {@code before} to {@code after} puts anything else before an INF
+     */
+    public static boolean keepsInfFirst(String before, String after) {
+        try {
+            return misplacedInf(after) <= misplacedInf(before);
+        } catch (LDSyntaxException e) {
+            return true;    // a wrong text is kept and reported by the task
+        }
+    }
+
+    private static int misplacedInf(String program) {
+        List<LDInstruction> list = new LDParser(program).getParsedInstructions();
+        int count = 0;
+        for (int i = 0; i < list.size(); i++) {
+            if (list.get(i).type != LDTypes.INF) { continue; }
+            LDTypes previous = i == 0 ? null : list.get(i - 1).type;
+            if (previous != LDTypes.SRG && previous != LDTypes.INF) { count++; }
+        }
+        return count;
+    }
+
+    /**
      * Where to paste {@code text} when the instruction at {@code at} is selected: a rung goes after the
      * selected rung, anything else after the selected instruction, but never behind the end of its rung.
      *
-     * @return -1 if there is no instruction at {@code at}
+     * @return -1 if there is no instruction at {@code at} or the text cannot be inserted there
      */
     public static int pasteIndex(String program, int at, String text) {
         List<LDInstruction> list = new LDParser(program).getParsedInstructions();
@@ -64,7 +88,10 @@ public final class LDRange {
         LDInstruction selected = list.get(i);
 
         if (!text.trim().startsWith("@SRG")) {
-            return selected.type == LDTypes.ENRG ? selected.StartIndex : selected.EndIndex;
+            // only a new rung may follow the end of a rung
+            if (selected.type == LDTypes.ENRG) { return -1; }
+            String result = new StringBuilder(program).insert(selected.EndIndex, text).toString();
+            return keepsInfFirst(program, result) ? selected.EndIndex : -1;
         }
         if (selected.type == LDTypes.ENRG) { return selected.EndIndex; }
         for (int k = i; k >= 0; k--) {

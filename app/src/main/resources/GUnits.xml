@@ -70,6 +70,47 @@
       </icon>
       <code />
     </LD_Unit>
+
+
+
+
+
+
+
+
+    <LD_Unit Name="INF" Group="Program" Width="10" Height="70">
+      <InParameter>
+        <p>font size:</p>
+        <p>Color hex:</p>
+        <p>Text:</p>
+      </InParameter>
+      <lists>
+          <Item Type="TEXT" color="#000000">
+            <Tag>argument2</Tag>
+            <xy x="1" y="13"/>
+            <stroke Stroke="16"/>
+          </Item>
+
+      </lists>
+        <icon>
+          <Item Type="TEXT" color="#000000">
+            <Tag>INF</Tag>
+            <xy x="1" y="13"/>
+            <stroke Stroke="8"/>
+          </Item>
+        </icon>
+      <code />
+    </LD_Unit>
+
+
+
+
+
+
+
+
+
+
     <LD_Unit Name="BRANCH" Group="Program" Width="50" Height="70">
       <InParameter/>
       <lists>

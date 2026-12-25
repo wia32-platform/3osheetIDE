@@ -3,6 +3,7 @@ package org.wia32ide.TabButtAction;
 
 import org.wia32ide.App;
 import org.wia32ide.FBD.FBD;
+import org.wia32ide.LDscript.LDRange;
 import org.wia32ide.Project.Task;
 
 public class AddParralel {
@@ -22,7 +23,8 @@ public class AddParralel {
                                     if(task==null || task.Program==null){return;}
                                     StringBuilder sb = new StringBuilder(task.Program);
                                     String addFBD = " @NXB(); ";
-                                    task.updateProgram(sb.insert(sel.instruction.StartIndex,addFBD).toString());
+                                    String result = sb.insert(sel.instruction.StartIndex,addFBD).toString();
+                                    if(LDRange.keepsInfFirst(task.Program, result)){task.updateProgram(result);}
                                     return;
         }
         if(sel.instruction.name.equals("BST") || 
@@ -40,7 +42,7 @@ public class AddParralel {
                                     String addFBD = " @NXB(); @NOP(); @BND();  @NOP();  ";
                                     sb.insert(slct.instruction.EndIndex,addFBD).toString();
                                     sb.insert(slct.instruction.StartIndex,"@BST();").toString();
-                                    task.updateProgram(sb.toString());
+                                    if(LDRange.keepsInfFirst(task.Program, sb.toString())){task.updateProgram(sb.toString());}
         }
 
     }

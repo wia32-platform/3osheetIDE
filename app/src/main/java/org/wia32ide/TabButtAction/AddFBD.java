@@ -32,7 +32,10 @@ public class AddFBD {
                                     for(int i=0; i<varCount;i++){operands+="null";}
                                     operands = operands.replace("ln", "l,n");
                                     addFBD = addFBD.replace("{insertoperands}", operands);
-                                    task.updateProgram(sb.insert(slct.instruction.EndIndex,addFBD).toString());
+                                    if(slct.instruction.name.equals("ENRG")){return;}
+                                    String result = sb.insert(slct.instruction.EndIndex,addFBD).toString();
+                                    if(!LDRange.keepsInfFirst(task.Program, result)){return;}
+                                    task.updateProgram(result);
     }
 
         public void Paste()

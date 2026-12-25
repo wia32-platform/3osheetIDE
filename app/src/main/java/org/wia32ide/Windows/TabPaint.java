@@ -421,20 +421,13 @@ public class TabPaint extends JPanel {
                                         ldg.BND(item); 
                                                                                   
                                 }
-                                else if(item.instruction.type == LDInstruction.LDTypes.NOP)
-                                {         
-                                    
-                                        ldg.FBD(item);
-                                                                                                                    
-                                }
-
                                 
                             }
 
-                            else if(item.instruction.type == LDInstruction.LDTypes.INF)
-                            {   ldg.INF(item);    continue;     }
+                           else  if(item.instruction.type == LDInstruction.LDTypes.INF)
+                           {   ldg.INF(item);    continue;     }
 
-                            else{
+                      
 
                                 if(item.instruction.name.equals("MSG") && App.session().viewState<1){continue;} 
 
@@ -442,7 +435,7 @@ public class TabPaint extends JPanel {
                                      
                                     ldg.FBD(item);
                     
-                            }
+                          
 
                                 if(App.session().selectedFbdStart!=null)
                                 {
