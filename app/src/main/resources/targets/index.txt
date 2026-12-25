@@ -1,0 +1,2 @@
+# One built-in target device per line (file name in this folder).
+STM32G030F6P6.xml

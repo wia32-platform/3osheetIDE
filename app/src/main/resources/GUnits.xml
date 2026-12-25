@@ -1,0 +1,4466 @@
+<?xml version='1.0' encoding='utf-8'?>
+<Model Name="LogicGather" Date="25.10.2026" Version="1">
+<Description />
+
+
+  <LD>
+      <LD_Unit Name="SHEET" Group="Program" Width="50" Height="70">
+      <InParameter/>
+      <lists>
+        <Item Type="LINE" color="#000000">
+          <xy x="0" y="15" />
+          <stroke Stroke="14" />
+        </Item>
+      </lists>
+      <icon>
+      <Item Type="RECT" color="#000000">
+          <Value> </Value>
+          <xy x="2" y="2" />
+          <dimension width="15" height="15" />
+          <stroke Stroke="1" />
+      </Item>
+
+      <Item Type="RECT" color="#333333">
+          <Value> </Value>
+          <xy x="7" y="12" />
+          <dimension width="10" height="5" />
+          <stroke Stroke="1" />
+      </Item>
+
+        <Item Type="LINE" color="#333333">
+          <xy x="7" y="15" />
+          <x2y2 x="16" y="15" />
+          <stroke Stroke="1" />
+        </Item>
+
+
+
+      </icon>
+      <code />
+    </LD_Unit>
+
+    <LD_Unit Name="RNG" Group="Program" Width="50" Height="70">
+      <InParameter/>
+      <lists>
+        <Item Type="LINE" color="#000000">
+          <Value>RNG</Value>
+          <xy x="0" y="15" />
+          <stroke Stroke="14" />
+        </Item>
+      </lists>
+      <icon>
+        <Item Type="LINE" color="#000000">
+          <Value> </Value>
+          <xy x="3" y="9" />
+          <x2y2 x="15" y="9" />
+          <stroke Stroke="2" />
+        </Item>
+        <Item Type="LINE" color="#000000">
+          <Value> </Value>
+          <xy x="3" y="7" />
+          <x2y2 x="3" y="11" />
+          <stroke Stroke="2" />
+        </Item>
+        <Item Type="LINE" color="#000000">
+          <Value> </Value>
+          <xy x="15" y="7" />
+          <x2y2 x="15" y="11" />
+          <stroke Stroke="2" />
+        </Item>
+      </icon>
+      <code />
+    </LD_Unit>
+    <LD_Unit Name="BRANCH" Group="Program" Width="50" Height="70">
+      <InParameter/>
+      <lists>
+        <Item Type="LINE" color="#000000">
+          <Value>RNG</Value>
+          <xy x="0" y="15" />
+          <stroke Stroke="14" />
+        </Item>
+      </lists>
+      <icon>
+        <Item Type="LINE" color="#000000">
+          <Value> </Value>
+          <xy x="3" y="5" />
+          <x2y2 x="15" y="5" />
+          <stroke Stroke="1" />
+        </Item>
+        <Item Type="LINE" color="#000000">
+          <Value> </Value>
+          <xy x="8" y="5" />
+          <x2y2 x="8" y="12" />
+          <stroke Stroke="1" />
+        </Item>
+        <Item Type="LINE" color="#000000">
+          <Value> </Value>
+          <xy x="8" y="12" />
+          <x2y2 x="15" y="12" />
+          <stroke Stroke="1" />
+        </Item>
+      </icon>
+      <code />
+    </LD_Unit>
+
+    <LD_Unit Name="PARALLEL" Group="Program" Width="50" Height="70">
+      <InParameter />
+      <lists>
+        <Item Type="LINE" color="#000000">
+          <Value>PRL</Value>
+          <xy x="0" y="15" />
+          <stroke Stroke="14" />
+        </Item>
+      </lists>
+      <icon>
+        <Item Type="LINE" color="#000000">
+          <Value> </Value>
+          <xy x="3" y="5" />
+          <x2y2 x="15" y="5" />
+          <stroke Stroke="1" />
+        </Item>
+        <Item Type="LINE" color="#000000">
+          <Value> </Value>
+          <xy x="8" y="5" />
+          <x2y2 x="8" y="12" />
+          <stroke Stroke="1" />
+        </Item>
+
+        <Item Type="LINE" color="#000000">
+          <Value> </Value>
+          <xy x="8" y="9" />
+          <x2y2 x="15" y="9" />
+          <stroke Stroke="1" />
+        </Item>
+
+
+
+        <Item Type="LINE" color="#000000">
+          <Value> </Value>
+          <xy x="8" y="12" />
+          <x2y2 x="15" y="12" />
+          <stroke Stroke="1" />
+        </Item>
+      </icon>
+
+    </LD_Unit>
+
+
+
+
+
+
+      <LD_Unit Name="NOP"  Width="10" Height="70">
+      <InParameter/>
+      <lists>
+      <Item Type="RECT" color="#dddddd">
+          <xy x="0" y="0" />
+          <dimension width="10" height="70" />
+          <stroke Stroke="1" />
+          <fill Fill="1" />
+      </Item>
+      </lists>
+      <icon/>
+      <code />
+    </LD_Unit>
+
+
+
+
+
+
+      <LD_Unit Name="SRG">
+      <InParameter/>
+      <lists/>
+      <icon/>
+      <code>
+             MOVI R0 1;
+      </code>
+      </LD_Unit>
+
+      <LD_Unit Name="BST">
+      <InParameter/>
+      <lists/>
+      <icon/>
+      <code>
+             PUSH R0; 
+             MOVI R1 0; 
+             PUSH R1;
+      </code>
+      </LD_Unit>
+
+      <LD_Unit Name="NXB">
+      <InParameter/>
+      <lists/>
+      <icon/>
+      <code>
+            POP R1;
+            OR R1 R1 R0;
+            LDR R0 SP;
+            PUSH R1;
+      </code>
+      </LD_Unit>
+
+      <LD_Unit Name="BND">
+      <InParameter/>
+      <lists/>
+      <icon/>
+      <code>
+            POP R1;
+            OR R0 R0 R1;
+            POP R1;
+      </code>
+      </LD_Unit>
+
+
+
+
+
+
+
+
+<LD_Unit Name="Task" Group="Program" Width="179" Height="62">
+  <InParameter>
+    <p>Task: </p>
+    <p>Period: </p>
+    <p>Priority: </p>
+
+  </InParameter>
+
+     <define>
+        @PASTE_TO(REGISTER_TASK(argument1,argument2,this)&amp;%ADDTASK%);
+     </define>
+
+
+  <lists>
+    <Item Type="RECT" color="#009999">
+      <Value/>
+      <xy x="0" y="21"/>
+      <dimension width="177" height="46"/>
+      <stroke Stroke="1"/>
+      <fill Fill="1"/>
+    </Item>
+    <Item Type="RECT" color="#000000">
+      <Value/>
+      <xy x="2" y="19"/>
+      <dimension width="177" height="46"/>
+      <stroke Stroke="1"/>
+      <fill Fill="1"/>
+    </Item>
+    <Item Type="RECT" color="#ffffff">
+      <Value/>
+      <xy x="137" y="22"/>
+      <dimension width="38" height="14"/>
+      <stroke Stroke="1"/>
+      <fill Fill="1"/>
+    </Item>
+    <Item Type="TEXT" color="#000000">
+      <Tag>Task</Tag>
+      <xy x="140" y="33"/>
+      <stroke Stroke="14"/>
+    </Item>
+    <Item Type="TEXT" color="#0066cc">
+      <Tag>this</Tag>
+      <xy x="6" y="14"/>
+      <stroke Stroke="14"/>
+    </Item>
+    <Item Type="TEXT" color="#00ffcc">
+      <Tag>Period</Tag>
+      <xy x="8" y="31"/>
+      <stroke Stroke="10"/>
+    </Item>
+    <Item Type="TEXT" color="#00ffcc">
+      <Tag>Priority</Tag>
+      <xy x="68" y="31"/>
+      <stroke Stroke="10"/>
+    </Item>
+    <Item Type="TEXT" color="#0099ff">
+      <Value>argument1</Value>
+      <xy x="8" y="41"/>
+      <stroke Stroke="10"/>
+    </Item>
+    <Item Type="TEXT" color="#0099ff">
+      <Value>argument2</Value>
+      <xy x="68" y="41"/>
+      <stroke Stroke="10"/>
+    </Item>
+  </lists>
+  <icon>
+    <Item Type="TEXT" color="#000000">
+      <Tag>TSK</Tag>
+      <xy x="1" y="13"/>
+      <stroke Stroke="8"/>
+    </Item>
+  </icon>
+    <code>
+    this:
+    MOVI R0 1;
+    CALL StatBeginCur;
+    MOVI R0 1;
+  </code>
+</LD_Unit>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+<LD_Unit Name="EndTask" Group="Program" Width="72" Height="67">
+  <InParameter>
+    <p>Task:</p>
+  </InParameter>
+  <lists>
+    <Item Type="RECT" color="#009999">
+      <Value/>
+      <xy x="0" y="21"/>
+      <dimension width="70" height="46"/>
+      <stroke Stroke="1"/>
+      <fill Fill="1"/>
+    </Item>
+    <Item Type="RECT" color="#000000">
+      <Value/>
+      <xy x="2" y="19"/>
+      <dimension width="70" height="46"/>
+      <stroke Stroke="1"/>
+      <fill Fill="1"/>
+    </Item>
+    <Item Type="RECT" color="#ffffff">
+      <Value/>
+      <xy x="5" y="22"/>
+      <dimension width="65" height="14"/>
+      <stroke Stroke="1"/>
+      <fill Fill="1"/>
+    </Item>
+    <Item Type="TEXT" color="#999999">
+      <Tag>End Task</Tag>
+      <xy x="5" y="33"/>
+      <stroke Stroke="14"/>
+    </Item>
+    <Item Type="TEXT" color="#0066cc">
+      <Tag>this</Tag>
+      <xy x="6" y="14"/>
+      <stroke Stroke="14"/>
+    </Item>
+  </lists>
+  <icon>
+    <Item Type="TEXT" color="#000000">
+      <Tag>ENDT</Tag>
+      <xy x="1" y="13"/>
+      <stroke Stroke="8"/>
+    </Item>
+  </icon>
+  <code>
+   JMPI TaskEnd;
+  </code>
+</LD_Unit>
+
+
+
+
+
+
+
+<LD_Unit Name="CALL" Group="Function" Width="120" Height="75">
+  <InParameter>
+    <p>Function: </p>
+    <p>InArgs: </p>
+    <p>OutArgs: </p>
+    <p>RetVal: </p>
+  </InParameter>
+  <lists>
+    <Item Type="RECT" color="#000000" Style="box">
+      <xy x="1" y="2" />
+      <dimension width="117" height="72" />
+      <stroke Stroke="1" />
+      <fill Fill="1" />
+    </Item>
+    <Item Type="RECT" color="#ffa9a9" Style="box">
+      <xy x="2" y="2" />
+      <dimension width="117" height="71" />
+      <stroke Stroke="1" />
+      <fill Fill="1" />
+    </Item>
+    <Item Type="RECT" color="#ffffff">
+      <xy x="68" y="3" />
+      <dimension width="48" height="15" />
+      <stroke Stroke="1" />
+      <fill Fill="1" />
+    </Item>
+    <Item Type="TEXT" color="#5c5c5c">
+      <Tag>CALL</Tag>
+      <xy x="72" y="14" />
+      <stroke Stroke="10" />
+    </Item>
+    <Item Type="TEXT" color="#ffffff">
+      <Tag>argument0</Tag>
+      <xy x="5" y="28" />
+      <stroke Stroke="10" />
+    </Item>
+    <Item Type="TEXT" color="#fff0f0">
+      <Tag>argument1</Tag>
+      <xy x="5" y="42" />
+      <stroke Stroke="9" />
+    </Item>
+    <Item Type="TEXT" color="#ffffb0">
+      <Tag>argument2</Tag>
+      <xy x="5" y="55" />
+      <stroke Stroke="9" />
+    </Item>
+    <Item Type="TEXT" color="#d0ffd0">
+      <Tag>argument3</Tag>
+      <xy x="5" y="68" />
+      <stroke Stroke="9" />
+    </Item>
+  </lists>
+  <icon>
+    <Item Type="TEXT" color="#000000">
+      <Value>CALL</Value>
+      <xy x="1" y="13" />
+      <stroke Stroke="8" />
+    </Item>
+  </icon>
+  <code>
+    JFLSE R0 this_Continue;
+    PASSARGUMENTS(argument1)
+    PASSOUTADDRS(argument2)
+    CALL argument0;
+    POPOUTADDRS(argument2)
+    POPARGUMENTS(argument1)
+    %STORE_RETVAL%argument3
+    this_Continue:
+  </code>
+</LD_Unit>
+
+<LD_Unit Name="FUNC" Group="Function" Width="120" Height="75">
+  <InParameter>
+    <p>Function: </p>
+    <p>InParams: </p>
+    <p>OutParams: </p>
+    <p>Locals: </p>
+  </InParameter>
+  <lists>
+    <Item Type="RECT" color="#000000" Style="box">
+      <xy x="1" y="2" />
+      <dimension width="117" height="72" />
+      <stroke Stroke="1" />
+      <fill Fill="1" />
+    </Item>
+    <Item Type="RECT" color="#a9c0ff" Style="box">
+      <xy x="2" y="2" />
+      <dimension width="117" height="71" />
+      <stroke Stroke="1" />
+      <fill Fill="1" />
+    </Item>
+    <Item Type="RECT" color="#ffffff">
+      <xy x="68" y="3" />
+      <dimension width="48" height="15" />
+      <stroke Stroke="1" />
+      <fill Fill="1" />
+    </Item>
+    <Item Type="TEXT" color="#5c5c5c">
+      <Tag>FUNC</Tag>
+      <xy x="72" y="14" />
+      <stroke Stroke="10" />
+    </Item>
+    <Item Type="TEXT" color="#ffffff">
+      <Tag>argument0</Tag>
+      <xy x="5" y="28" />
+      <stroke Stroke="10" />
+    </Item>
+    <Item Type="TEXT" color="#e8f0ff">
+      <Tag>argument1</Tag>
+      <xy x="5" y="42" />
+      <stroke Stroke="9" />
+    </Item>
+    <Item Type="TEXT" color="#ffffb0">
+      <Tag>argument2</Tag>
+      <xy x="5" y="55" />
+      <stroke Stroke="9" />
+    </Item>
+    <Item Type="TEXT" color="#d0ffd0">
+      <Tag>argument3</Tag>
+      <xy x="5" y="68" />
+      <stroke Stroke="9" />
+    </Item>
+  </lists>
+  <icon>
+    <Item Type="TEXT" color="#000000">
+      <Value>FUNC</Value>
+      <xy x="1" y="13" />
+      <stroke Stroke="8" />
+    </Item>
+  </icon>
+  <code>
+    argument0:
+    %gendefineparameters%argument1
+    MOVI R0 1;
+  </code>
+</LD_Unit>
+
+<LD_Unit Name="RET" Group="Function" Width="120" Height="40">
+  <InParameter>
+    <p>RET</p>
+  </InParameter>
+  <lists>
+    <Item Type="RECT" color="#000000" Style="box">
+      <xy x="1" y="2" />
+      <dimension width="117" height="40" />
+      <stroke Stroke="1" />
+      <fill Fill="1" />
+    </Item>
+    <Item Type="RECT" color="#a9c0ff" Style="box">
+      <xy x="2" y="2" />
+      <dimension width="117" height="39" />
+      <stroke Stroke="1" />
+      <fill Fill="1" />
+    </Item>
+    <Item Type="RECT" color="#ffffff">
+      <xy x="68" y="3" />
+      <dimension width="48" height="15" />
+      <stroke Stroke="1" />
+      <fill Fill="1" />
+    </Item>
+    <Item Type="TEXT" color="#5c5c5c">
+      <Tag>RET</Tag>
+      <xy x="72" y="14" />
+      <stroke Stroke="10" />
+    </Item>
+    <Item Type="TEXT" color="#ffffff">
+      <Tag>argument0</Tag>
+      <xy x="5" y="30" />
+      <stroke Stroke="10" />
+    </Item>
+  </lists>
+  <icon>
+    <Item Type="TEXT" color="#000000">
+      <Value>RET</Value>
+      <xy x="1" y="13" />
+      <stroke Stroke="8" />
+    </Item>
+  </icon>
+  <code>
+    RET;
+  </code>
+</LD_Unit>
+
+
+    <LD_Unit Name="COMMENT" Group="Program" Width="60" Height="70">
+      <InParameter>
+        <p>text</p>
+      </InParameter>
+      <lists>
+        <Item Type="TEXT" color="#ffaa50">
+          <Tag>this</Tag>
+          <xy x="0" y="15" />
+          <stroke Stroke="14" />
+        </Item>
+        <Item Type="LINEX" color="#808080">
+          <Value> </Value>
+          <xy x="0" y="40" />
+          <x2y2 x="150" y="40" />
+          <stroke Stroke="1" />
+        </Item>
+      </lists>
+      <icon>
+        <Item Type="LINE" color="#808080">
+          <Value> </Value>
+          <xy x="7" y="7" />
+          <x2y2 x="7" y="8" />
+          <stroke Stroke="3" />
+        </Item>
+        <Item Type="LINE" color="#808080">
+          <Value> </Value>
+          <xy x="9" y="8" />
+          <x2y2 x="6" y="12" />
+          <stroke Stroke="1" />
+        </Item>
+        <Item Type="LINE" color="#808080">
+          <Value> </Value>
+          <xy x="12" y="7" />
+          <x2y2 x="12" y="8" />
+          <stroke Stroke="3" />
+        </Item>
+        <Item Type="LINE" color="#808080">
+          <Value> </Value>
+          <xy x="14" y="8" />
+          <x2y2 x="11" y="12" />
+          <stroke Stroke="1" />
+        </Item>
+      </icon>
+      <code />
+    </LD_Unit>
+    <LD_Unit Name="LOD" Group="Binary" Width="50" Height="70">
+      <InParameter>
+        <p>LOD:</p>
+      </InParameter>
+      <lists>
+        <Item Type="TEXT" color="#8080ff">
+          <Tag>this</Tag>
+          <xy x="5" y="15" />
+          <stroke Stroke="14" />
+        </Item>
+
+        <Item Type="LINE" color="#808080">
+          <Value> </Value>
+          <xy x="18" y="30" />
+          <x2y2 x="18" y="51" />
+          <stroke Stroke="3" />
+        </Item>
+        <Item Type="LINE" color="#808080">
+          <Value> </Value>
+          <xy x="32" y="30" />
+          <x2y2 x="32" y="51" />
+          <stroke Stroke="3" />
+        </Item>
+        <Item Type="LINE" color="#ffffff">
+          <Value> </Value>
+          <xy x="19" y="30" />
+          <x2y2 x="19" y="51" />
+          <stroke Stroke="1" />
+        </Item>
+        <Item Type="LINE" color="#ffffff">
+          <xy x="31" y="30" />
+          <x2y2 x="31" y="51" />
+          <stroke Stroke="1" />
+        </Item>
+        <Item Type="LINE" color="#ffffff" Style="onoff:#96C1FF">
+          <Value>this</Value>
+          <xy x="25" y="35" />
+          <x2y2 x="25" y="46" />
+          <stroke Stroke="11" />
+        </Item>
+      </lists>
+      <icon>
+        <Item Type="LINE" color="#000000">
+          <Value/>
+          <xy x="0" y="9" />
+          <x2y2 x="5" y="9" />
+          <stroke Stroke="1" />
+        </Item>
+        <Item Type="LINE" color="#000000">
+          <Value/>
+          <xy x="5" y="2" />
+          <x2y2 x="5" y="16" />
+          <stroke Stroke="1" />
+        </Item>
+        <Item Type="LINE" color="#000000">
+          <Value/>
+          <xy x="13" y="9" />
+          <x2y2 x="18" y="9" />
+          <stroke Stroke="1" />
+        </Item>
+        <Item Type="LINE" color="#000000">
+          <Value/>
+          <xy x="13" y="2" />
+          <x2y2 x="13" y="16" />
+          <stroke Stroke="1" />
+        </Item>
+      </icon>
+      <code>
+        <Line>ANDM R0 this;</Line>
+      </code>
+    </LD_Unit>
+    <LD_Unit Name="LDN" Group="Binary" Width="50" Height="70">
+      <InParameter>
+        <p>LDN:</p>
+      </InParameter>
+      <lists>
+        <Item Type="TEXT" color="#8080ff">
+          <Tag>this</Tag>
+          <xy x="5" y="15" />
+          <stroke Stroke="14" />
+        </Item>
+
+        <Item Type="LINE" color="#808080">
+          <Value/>
+          <xy x="18" y="30" />
+          <x2y2 x="18" y="51" />
+          <stroke Stroke="3" />
+        </Item>
+        <Item Type="LINE" color="#808080">
+          <Value/>
+          <xy x="32" y="30" />
+          <x2y2 x="32" y="51" />
+          <stroke Stroke="3" />
+        </Item>
+        <Item Type="LINE" color="#ffffff">
+          <Value/>
+          <xy x="19" y="30" />
+          <x2y2 x="19" y="51" />
+          <stroke Stroke="1" />
+        </Item>
+        <Item Type="LINE" color="#ffffff">
+          <Value/>
+          <xy x="31" y="30" />
+          <x2y2 x="31" y="51" />
+          <stroke Stroke="1" />
+        </Item>
+        <Item Type="LINE"  color="#96C1FF" Style="onoff:#ffffff">
+          <Value>this</Value>
+          <xy x="25" y="35" />
+          <x2y2 x="25" y="46" />
+          <stroke Stroke="11" />
+        </Item>
+        <Item Type="LINE" color="#000000">
+          <Value/>
+          <xy x="19" y="51" />
+          <x2y2 x="30" y="30" />
+          <stroke Stroke="1" />
+        </Item>
+      </lists>
+      <icon>
+        <Item Type="LINE" color="#000000">
+          <Value/>
+          <xy x="0" y="9" />
+          <x2y2 x="5" y="9" />
+          <stroke Stroke="1" />
+        </Item>
+        <Item Type="LINE" color="#000000">
+          <Value/>
+          <xy x="5" y="2" />
+          <x2y2 x="5" y="16" />
+          <stroke Stroke="1" />
+        </Item>
+        <Item Type="LINE" color="#000000">
+          <Value/>
+          <xy x="13" y="9" />
+          <x2y2 x="18" y="9" />
+          <stroke Stroke="1" />
+        </Item>
+        <Item Type="LINE" color="#000000">
+          <Value/>
+          <xy x="13" y="2" />
+          <x2y2 x="13" y="16" />
+          <stroke Stroke="1" />
+        </Item>
+        <Item Type="LINE" color="#000000">
+          <Value/>
+          <xy x="5" y="16" />
+          <x2y2 x="13" y="2" />
+          <stroke Stroke="1" />
+        </Item>
+      </icon>
+      <code>
+      <Line>NANDM R0 this;</Line>
+      </code>
+    </LD_Unit>
+    <LD_Unit Name="OTU" Group="Binary" Width="50" Height="70">
+      <InParameter>
+        <p>OTU:</p>
+      </InParameter>
+      <lists>
+        <Item Type="TEXT" color="#8080ff">
+          <Tag>this</Tag>
+          <xy x="5" y="15" />
+          <stroke Stroke="14" />
+        </Item>
+        <Item Type="CIRCLE" color="#808080">
+          <Value/>
+          <xy x="12" y="26" />
+          <dimension width="26" height="26" />
+          <stroke Stroke="1" />
+          <fill Fill="1" />
+        </Item>
+        <Item Type="CIRCLE"  color="#ffffff" Style="onoff:#96C1FF">
+          <Value>this</Value>
+          <xy x="14" y="28" />
+          <dimension width="22" height="22" />
+          <stroke Stroke="1" />
+          <fill Fill="1" />
+        </Item>
+      </lists>
+      <icon>
+        <Item Type="CIRCLE" color="#000000">
+          <Value/>
+          <xy x="3" y="3" />
+          <dimension width="12" height="12" />
+          <stroke Stroke="1" />
+        </Item>
+        <Item Type="LINE" color="#000000">
+          <Value/>
+          <xy x="0" y="9" />
+          <x2y2 x="3" y="9" />
+          <stroke Stroke="1" />
+        </Item>
+        <Item Type="LINE" color="#000000">
+          <Value/>
+          <xy x="15" y="9" />
+          <x2y2 x="18" y="9" />
+          <stroke Stroke="1" />
+        </Item>
+      </icon>
+      <code>
+      <Line>
+       SDBI R0   this;
+       </Line>
+      </code>
+    </LD_Unit>
+
+
+    <LD_Unit Name="TRG" Group="Binary" Width="50" Height="70"  Call="TRG">
+      <InParameter>
+        <p>Trigger:</p>
+      </InParameter>
+      <types>TRG typedef
+        {
+          clk: byte;
+          trig:byte;
+          Q:   byte;
+        }
+      </types>
+      <lists>
+        <Item Type="TEXT" color="#8080ff">
+          <Tag>this</Tag>
+          <xy x="5" y="15" />
+          <stroke Stroke="14" />
+        </Item>
+        <Item Type="LINE" color="#808080">
+          <Value/>
+          <xy x="0" y="40" />
+          <x2y2 x="50" y="40" />
+          <stroke Stroke="1" />
+        </Item>
+        <Item Type="CIRCLE" color="#808080">
+          <Value/>
+          <xy x="12" y="26" />
+          <dimension width="26" height="26" />
+          <stroke Stroke="1" />
+          <fill Fill="1" />
+        </Item>
+        <Item Type="CIRCLE"  color="#ffffff" Style="onoff:#96C1FF">
+          <Value>this.Q</Value>
+          <xy x="14" y="28" />
+          <dimension width="22" height="22" />
+          <stroke Stroke="1" />
+          <fill Fill="1" />
+        </Item>
+        <Item Type="TEXT" color="#000000">
+          <Tag>T</Tag>
+          <xy x="21" y="44" />
+          <stroke Stroke="16" />
+        </Item>
+      </lists>
+      <icon>
+        <Item Type="CIRCLE" color="#000000">
+          <Value/>
+          <xy x="3" y="3" />
+          <dimension width="12" height="12" />
+          <stroke Stroke="1" />
+        </Item>
+        <Item Type="LINE" color="#000000">
+          <Value/>
+          <xy x="0" y="9" />
+          <x2y2 x="3" y="9" />
+          <stroke Stroke="1" />
+        </Item>
+        <Item Type="LINE" color="#000000">
+          <Value/>
+          <xy x="15" y="9" />
+          <x2y2 x="18" y="9" />
+          <stroke Stroke="1" />
+        </Item>
+        <Item Type="TEXT" color="#000000">
+          <Tag>T</Tag>
+          <xy x="7" y="13" />
+          <stroke Stroke="9" />
+        </Item>
+      </icon>
+      <code>  
+
+            MOV   R4         R0;
+            NANDM R0  this.trig;
+            LDBI  R3     this.Q;
+            XOR   R3      R3 R0;
+            SDBI  R3     this.Q;
+            SDBI  R4  this.trig;
+            MOV   R0         R3;
+
+      </code>
+    </LD_Unit>
+
+
+
+
+
+    <LD_Unit Name="SET" Group="Binary" Width="50" Height="70">
+      <InParameter>
+        <p>Value:</p>
+      </InParameter>
+      <types/>
+      <lists>
+        <Item Type="TEXT" color="#8080ff">
+          <Tag>this</Tag>
+          <xy x="5" y="15"/>
+          <stroke Stroke="14"/>
+        </Item>
+        <Item Type="LINE" color="#808080">
+          <Value/>
+          <xy x="0" y="40"/>
+          <x2y2 x="50" y="40"/>
+          <dimension width="0" height="0"/>
+          <stroke Stroke="1"/>
+        </Item>
+        <Item Type="CIRCLE" color="#808080">
+          <Value/>
+          <xy x="12" y="26"/>
+          <dimension width="26" height="26"/>
+          <stroke Stroke="1"/>
+          <fill Fill="1"/>
+        </Item>
+        <Item Type="CIRCLE" color="#ffffff" Style="onoff:#96C1FF">
+          <Value>this</Value>
+          <xy x="14" y="28"/>
+          <dimension width="22" height="22"/>
+          <stroke Stroke="1"/>
+          <fill Fill="1"/>
+        </Item>
+        <Item Type="TEXT" color="#000000">
+          <Tag>S</Tag>
+          <xy x="21" y="44"/>
+          <stroke Stroke="16"/>
+        </Item>
+      </lists>
+      <icon>
+        <Item Type="CIRCLE" color="#000000">
+          <Value/>
+          <xy x="3" y="3"/>
+          <dimension width="12" height="12"/>
+          <stroke Stroke="1"/>
+        </Item>
+        <Item Type="LINE" color="#000000">
+          <Value/>
+          <xy x="0" y="9"/>
+          <x2y2 x="3" y="9"/>
+          <stroke Stroke="1"/>
+        </Item>
+        <Item Type="LINE" color="#000000">
+          <Value/>
+          <xy x="15" y="9"/>
+          <x2y2 x="18" y="9"/>
+          <stroke Stroke="1"/>
+        </Item>
+        <Item Type="TEXT" color="#000000">
+          <Tag>S</Tag>
+          <xy x="7" y="13"/>
+          <stroke Stroke="9"/>
+        </Item>
+      </icon>
+      <code>
+        <Line>
+          JFLSE R0 2;
+          SDBI  R0 this;
+        </Line>
+      </code>
+    </LD_Unit>
+
+    <LD_Unit Name="RST" Group="Binary" Width="50" Height="70">
+      <InParameter>
+        <p>Value:</p>
+      </InParameter>
+      <types/>
+      <lists>
+        <Item Type="TEXT" color="#8080ff">
+          <Tag>this</Tag>
+          <xy x="5" y="15"/>
+          <stroke Stroke="14"/>
+        </Item>
+        <Item Type="LINE" color="#808080">
+          <Value/>
+          <xy x="0" y="40"/>
+          <x2y2 x="50" y="40"/>
+          <dimension width="0" height="0"/>
+          <stroke Stroke="1"/>
+        </Item>
+        <Item Type="CIRCLE" color="#808080">
+          <Value/>
+          <xy x="12" y="26"/>
+          <dimension width="26" height="26"/>
+          <stroke Stroke="1"/>
+          <fill Fill="1"/>
+        </Item>
+        <Item Type="CIRCLE" color="#ffffff" Style="onoff:#96C1FF">
+          <Value>this</Value>
+          <xy x="14" y="28"/>
+          <dimension width="22" height="22"/>
+          <stroke Stroke="1"/>
+          <fill Fill="1"/>
+        </Item>
+        <Item Type="TEXT" color="#000000">
+          <Tag>R</Tag>
+          <xy x="21" y="44"/>
+          <stroke Stroke="16"/>
+        </Item>
+      </lists>
+      <icon>
+        <Item Type="CIRCLE" color="#000000">
+          <Value/>
+          <xy x="3" y="3"/>
+          <dimension width="12" height="12"/>
+          <stroke Stroke="1"/>
+        </Item>
+        <Item Type="LINE" color="#000000">
+          <Value/>
+          <xy x="0" y="9"/>
+          <x2y2 x="3" y="9"/>
+          <stroke Stroke="1"/>
+        </Item>
+        <Item Type="LINE" color="#000000">
+          <Value/>
+          <xy x="15" y="9"/>
+          <x2y2 x="18" y="9"/>
+          <stroke Stroke="1"/>
+        </Item>
+        <Item Type="TEXT" color="#000000">
+          <Tag>R</Tag>
+          <xy x="7" y="13"/>
+          <stroke Stroke="9"/>
+        </Item>
+      </icon>
+      <code>
+        <Line>
+          JFLSE R0 3;
+          MOVI  R1 0;
+          SDBI  R1 this;
+        </Line>
+      </code>
+    </LD_Unit>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+    <LD_Unit Name="TON" Group="Timer" Width="120" Height="100" Call="TON">
+      <InParameter>
+        <p>Timer:</p>
+        <p>Preset:</p>
+      </InParameter>
+      <types>TON typedef
+              {
+                  En:            byte;
+                  Start:        dword;
+                  Period:       dword;
+                  CV:           dword;
+                  Dn:            byte;
+              }
+      </types>
+      <lists>
+        <Item Type="RECT" color="#808080"  Style="box" >
+          <Value/>
+          <xy x="1" y="20" />
+          <dimension width="117" height="82" />
+          <stroke Stroke="1" />
+          <fill Fill="1" />
+        </Item>
+        <Item Type="RECT" color="#fafa80"  Style="box" >
+          <Value/>
+          <xy x="2" y="20" />
+          <dimension width="117" height="81" />
+          <stroke Stroke="1" />
+          <fill Fill="1" />
+        </Item>
+        <Item Type="CIRCLE" color="#8080bb">
+          <Value/>
+          <xy x="35" y="32" />
+          <dimension width="20" height="20" />
+          <stroke Stroke="1" />
+          <fill Fill="1" />
+        </Item>
+        <Item Type="LINE" color="#aa0000">
+          <Value/>
+          <xy x="45" y="41" />
+          <x2y2 x="50" y="37" />
+          <stroke Stroke="1" />
+        </Item>
+        <Item Type="TEXT" color="#606060">
+          <Tag>TON</Tag>
+          <xy x="35" y="30" />
+          <stroke Stroke="10" />
+        </Item>
+        <Item Type="TEXT" color="#8080ff">
+          <Tag>this</Tag>
+          <xy x="30" y="15" />
+          <stroke Stroke="14" />
+        </Item>
+        <Item Type="TEXT" color="#606060">
+          <Tag>IN</Tag>
+          <xy x="5" y="40" />
+          <stroke Stroke="11" />
+        </Item>
+        <Item Type="TEXT" color="#606060">
+          <Tag>Q</Tag>
+          <xy x="105" y="40" />
+          <stroke Stroke="11" />
+        </Item>
+        <Item Type="TEXT" color="#000000">
+          <Tag>PT</Tag>
+          <xy x="5" y="55" />
+          <stroke Stroke="11" />
+        </Item>
+        <Item Type="TEXT" color="#3030aa">
+          <Value>argument1</Value>
+          <xy x="5" y="65" />
+          <stroke Stroke="10" />
+        </Item>
+        <Item Type="TEXT" color="#000000">
+          <Tag>CV</Tag>
+          <xy x="5" y="80" />
+          <stroke Stroke="11" />
+        </Item>
+        <Item Type="TEXT" color="#3030aa">
+          <Value>this.CV</Value>
+          <xy x="5" y="90" />
+          <stroke Stroke="10" />
+        </Item>
+      </lists>
+      <icon>
+        <Item Type="TEXT" color="#000000">
+          <Tag>TON</Tag>
+          <xy x="1" y="13" />
+          <stroke Stroke="8" />
+        </Item>
+      </icon>
+      <code>
+        <Line>
+
+SDBI  R0                  this.En;
+JTRUE R0                        4;
+SDBI  R0                  this.Dn;
+SDRI  R0               this.Start;
+JMPI                           17;
+
+LDRI  R2               this.Start;
+JTRUE R2                        4;
+LDRI  R3          system.AddrTime;
+LDPHY R3                       R3;
+SDRI  R3               this.Start;
+
+MOVI  R1                argument1;
+SDRI  R1              this.Period;  
+LDRI  R2               this.Start;
+LDRI  R3          system.AddrTime;
+LDPHY R3                       R3;
+SUB   R3          R3           R2;
+SDRI  R3                  this.CV;             
+MOVI  R0                        0;
+JGEQ  R1          R3            3;
+
+MOVI  R0                        1;
+SDBI  R0                  this.Dn;
+
+</Line>
+      </code>
+    </LD_Unit>
+
+
+
+
+
+
+    <LD_Unit Name="GTM" Group="Timer" Width="100" Height="55">
+      <InParameter>
+        <p>Get Time:</p>
+      </InParameter>
+      <types></types>
+      <lists>
+        <Item Type="RECT" color="#c7c7c7">
+          <Value/>
+          <xy x="25" y="25" />
+          <dimension width="50" height="20" />
+          <stroke Stroke="1" />
+          <fill Fill="1" />
+        </Item>
+        <Item Type="TEXT" color="#199400">
+          <Tag>GTM</Tag>
+          <xy x="35" y="40" />
+          <stroke Stroke="14" />
+        </Item>
+          <Item Type="TEXT" color="#000000">
+          <Value>this</Value>
+          <xy x="30" y="55" />
+          <stroke Stroke="10" />
+        </Item>
+        <Item Type="TEXT" color="#8080ff">
+          <Tag>this</Tag>
+          <xy x="30" y="15" />
+          <stroke Stroke="14" />
+        </Item>
+      </lists>
+      <icon>
+        <Item Type="TEXT" color="#000000">
+          <Tag>GTM</Tag>
+          <xy x="1" y="13" />
+          <stroke Stroke="8" />
+        </Item>
+      </icon>
+      <code>
+        <Line>
+LDRI  R3          system.AddrTime;
+LDPHY R3                       R3;
+SDRI  R3                     this;
+</Line>
+      </code>
+    </LD_Unit>
+
+
+ <LD_Unit Name="SEND" Group="Message" Width="120" Height="80" Call="SEND">
+      <InParameter>
+        <p>Send:</p>
+        <p>Message:</p>
+      </InParameter>
+      <types>SEND typedef
+              {
+                  message:      byte[128];
+                  trig:              byte;
+                  ID:               dword;
+                  IP:            dword[4];
+                  Port:             word;
+              }
+      </types>
+      <initdata>
+         this.message = argument1;
+      </initdata>
+      <lists>
+        <Item Type="RECT" color="#808080"  Style="box">
+          <Value/>
+          <xy x="1" y="20" />
+          <dimension width="117" height="57" />
+          <stroke Stroke="1" />
+          <fill Fill="1" />
+        </Item>
+        <Item Type="RECT" color="#ffffff"  Style="box">
+          <Value/>
+          <xy x="2" y="20" />
+          <dimension width="117" height="56" />
+          <stroke Stroke="1" />
+          <fill Fill="1" />
+        </Item>
+        <Item Type="LINE" color="#000000">
+            <xy x="33" y="27" />
+            <x2y2 x="65" y="27" />
+            <dimension width="0" height="0" />
+            <stroke Stroke="10" />
+        </Item>
+        <Item Type="TEXT" color="#17ffe0">
+          <Tag>SEND</Tag>
+          <xy x="35" y="30" />
+          <stroke Stroke="10" />
+        </Item>
+        <Item Type="TEXT" color="#8080ff">
+          <Tag>this</Tag>
+          <xy x="5" y="15" />
+          <stroke Stroke="14" />
+        </Item>
+      </lists>
+      <icon>
+        <Item Type="TEXT" color="#000000">
+          <Value>SEND</Value>
+          <xy x="1" y="13" />
+          <stroke Stroke="8" />
+        </Item>
+      </icon>
+      <code>
+        <Line>
+              MOV   R4         R0;
+              NANDM R0  this.trig;
+              SDBI  R4  this.trig;
+              JFLSE R0          3;
+              ADDRL R1  this.message;
+              EXTFN R1  R2  R0 32;
+        </Line>
+      </code>
+    </LD_Unit>
+
+
+
+<!-- ===== CLK: the clock (shows the time, sets the time) and SCH: a weekly schedule with events ===== -->
+<!-- Both work with the real-time clock of the device (EXTFN 63..69). Instance fields are shown in the figure and can be read
+     and changed from the Vars window, an HMI or Modbus. See CLK_SCH.md. -->
+<LD_Unit Name="CLK" Group="Timer" Width="130" Height="148" Call="CLK">
+  <InParameter>
+    <p>Clock:</p>
+  </InParameter>
+  <types>CLK typedef
+    {
+      year:    word;
+      month:   byte;
+      day:     byte;
+      wday:    byte;
+      hour:    byte;
+      minute:  byte;
+      second:  byte;
+      ymd:     dword;
+      tod:     dword;
+      unix:    dword;
+      status:  byte;
+      res:     byte;
+      init:    byte;
+      trig:    byte;
+      sYear:   word;
+      sMonth:  byte;
+      sDay:    byte;
+      sHour:   byte;
+      sMinute: byte;
+      sSecond: byte;
+      Set:     byte;
+    }
+  </types>
+
+  <lists>
+    <Item Type="RECT" color="#808080" Style="box">
+      <Value/>
+      <xy x="1" y="20" />
+      <dimension width="127" height="125" />
+      <stroke Stroke="1" />
+      <fill Fill="1" />
+    </Item>
+    <Item Type="RECT" color="#e8f4ff" Style="box">
+      <Value/>
+      <xy x="2" y="20" />
+      <dimension width="127" height="124" />
+      <stroke Stroke="1" />
+      <fill Fill="1" />
+    </Item>
+    <Item Type="TEXT" color="#0050c8">
+      <Tag>CLK</Tag>
+      <xy x="48" y="34" />
+      <stroke Stroke="12" />
+    </Item>
+    <Item Type="TEXT" color="#8080ff">
+      <Tag>this</Tag>
+      <xy x="5" y="15" />
+      <stroke Stroke="14" />
+    </Item>
+    <Item Type="TEXT" color="#606060">
+      <Tag>Date</Tag>
+      <xy x="6" y="50" />
+      <stroke Stroke="10" />
+    </Item>
+    <Item Type="TEXT" color="#3030aa">
+      <Value>this.ymd</Value>
+      <xy x="56" y="50" />
+      <stroke Stroke="10" />
+    </Item>
+    <Item Type="TEXT" color="#606060">
+      <Tag>Time</Tag>
+      <xy x="6" y="63" />
+      <stroke Stroke="10" />
+    </Item>
+    <Item Type="TEXT" color="#3030aa">
+      <Value>this.tod</Value>
+      <xy x="56" y="63" />
+      <stroke Stroke="10" />
+    </Item>
+    <Item Type="TEXT" color="#606060">
+      <Tag>Day</Tag>
+      <xy x="6" y="76" />
+      <stroke Stroke="10" />
+    </Item>
+    <Item Type="TEXT" color="#3030aa">
+      <Value>this.wday</Value>
+      <xy x="56" y="76" />
+      <stroke Stroke="10" />
+    </Item>
+    <Item Type="TEXT" color="#606060">
+      <Tag>Unix</Tag>
+      <xy x="6" y="89" />
+      <stroke Stroke="10" />
+    </Item>
+    <Item Type="TEXT" color="#3030aa">
+      <Value>this.unix</Value>
+      <xy x="56" y="89" />
+      <stroke Stroke="10" />
+    </Item>
+    <Item Type="TEXT" color="#606060">
+      <Tag>Stat</Tag>
+      <xy x="6" y="102" />
+      <stroke Stroke="10" />
+    </Item>
+    <Item Type="TEXT" color="#3030aa">
+      <Value>this.status</Value>
+      <xy x="56" y="102" />
+      <stroke Stroke="10" />
+    </Item>
+    <Item Type="TEXT" color="#606060">
+      <Tag>Set</Tag>
+      <xy x="6" y="115" />
+      <stroke Stroke="10" />
+    </Item>
+    <Item Type="TEXT" color="#3030aa">
+      <Value>this.Set</Value>
+      <xy x="56" y="115" />
+      <stroke Stroke="10" />
+    </Item>
+    <Item Type="TEXT" color="#606060">
+      <Tag>Res</Tag>
+      <xy x="6" y="128" />
+      <stroke Stroke="10" />
+    </Item>
+    <Item Type="TEXT" color="#3030aa">
+      <Value>this.res</Value>
+      <xy x="56" y="128" />
+      <stroke Stroke="10" />
+    </Item>
+  </lists>
+  <icon>
+    <Item Type="TEXT" color="#000000">
+      <Tag>CLK</Tag>
+      <xy x="1" y="13" />
+      <stroke Stroke="8" />
+    </Item>
+  </icon>
+
+  <code>
+    <Line>
+JFLSE R0                  this_CLK_end;
+JMPI                      this_CLK_main;
+
+/* read the calendar so that the date and the time are of one moment */
+this_CLK_rd:
+EXTFN R1 R0 R0                       64;
+MOV   R4                             R1;
+EXTFN R1 R0 R0                       63;
+MOV   R5                             R1;
+EXTFN R1 R0 R0                       64;
+SUB   R2 R1                          R4;
+JFLSE R2                    this_CLK_rd1;
+MOV   R4                             R1;
+EXTFN R1 R0 R0                       63;
+MOV   R5                             R1;
+this_CLK_rd1:
+MOV   R1                             R4;
+ANDI  R1  0                            255;
+SDBI  R1                       this.day;
+MOV   R6                             R1;
+MOV   R1                             R4;
+SHRI  R1  0                              8;
+ANDI  R1  0                            255;
+SDBI  R1                     this.month;
+MULI  R1                            100;
+ADD   R6 R6                          R1;
+MOV   R1                             R4;
+SHRI  R1  0                             16;
+ANDI  R1  0                            255;
+ADDI  R1                           2000;
+SDWI  R1                      this.year;
+MULI  R1                          10000;
+ADD   R6 R6                          R1;
+SDRI  R6                       this.ymd;
+MOV   R1                             R4;
+SHRI  R1  0                             24;
+SDBI  R1                      this.wday;
+MOV   R1                             R5;
+ANDI  R1  0                            255;
+SDBI  R1                    this.second;
+MOV   R6                             R1;
+MOV   R1                             R5;
+SHRI  R1  0                              8;
+ANDI  R1  0                            255;
+SDBI  R1                    this.minute;
+MULI  R1                            100;
+ADD   R6 R6                          R1;
+MOV   R1                             R5;
+SHRI  R1  0                             16;
+ANDI  R1  0                            255;
+SDBI  R1                      this.hour;
+MULI  R1                          10000;
+ADD   R6 R6                          R1;
+SDRI  R6                       this.tod;
+EXTFN R1 R0 R0                       68;
+SDRI  R1                      this.unix;
+RET;
+
+this_CLK_main:
+EXTFN R1 R0 R0                       67;
+SDBI  R1                    this.status;
+CALL                         this_CLK_rd;
+LDBI  R1                      this.init;
+JTRUE R1                    this_CLK_run;
+/* first pass: the values to write start as the current time, unless they were given in the variables */
+LDWI  R1                     this.sYear;
+JTRUE R1                      this_CLK_i1;
+LDWI  R1                      this.year;
+SDWI  R1                     this.sYear;
+LDBI  R1                     this.month;
+SDBI  R1                    this.sMonth;
+LDBI  R1                       this.day;
+SDBI  R1                      this.sDay;
+LDBI  R1                      this.hour;
+SDBI  R1                     this.sHour;
+LDBI  R1                    this.minute;
+SDBI  R1                   this.sMinute;
+LDBI  R1                    this.second;
+SDBI  R1                   this.sSecond;
+this_CLK_i1:
+MOVI  R1                              0;
+SDBI  R1                       this.Set;
+MOVI  R1                              1;
+SDBI  R1                      this.init;
+this_CLK_run:
+/* rising edge of the set variable: write the clock from the fields sYear ... sSecond */
+LDBI  R1                       this.Set;
+LDBI  R2                      this.trig;
+SDBI  R1                      this.trig;
+JFLSE R1                    this_CLK_out;
+JTRUE R2                    this_CLK_out;
+LDWI  R1                     this.sYear;
+MOVI  R2                           2000;
+JGEQ  R1 R2                  this_CLK_v1;
+JMPI                        this_CLK_bad;
+this_CLK_v1:
+MOVI  R2                           2099;
+JLEQ  R1 R2                  this_CLK_v2;
+JMPI                        this_CLK_bad;
+this_CLK_v2:
+LDBI  R1                    this.sMonth;
+MOVI  R2                              1;
+JGEQ  R1 R2                  this_CLK_v3;
+JMPI                        this_CLK_bad;
+this_CLK_v3:
+MOVI  R2                             12;
+JLEQ  R1 R2                  this_CLK_v4;
+JMPI                        this_CLK_bad;
+this_CLK_v4:
+LDBI  R1                      this.sDay;
+MOVI  R2                              1;
+JGEQ  R1 R2                  this_CLK_v5;
+JMPI                        this_CLK_bad;
+this_CLK_v5:
+MOVI  R2                             31;
+JLEQ  R1 R2                  this_CLK_v6;
+JMPI                        this_CLK_bad;
+this_CLK_v6:
+LDBI  R1                     this.sHour;
+MOVI  R2                             23;
+JLEQ  R1 R2                  this_CLK_v7;
+JMPI                        this_CLK_bad;
+this_CLK_v7:
+LDBI  R1                   this.sMinute;
+MOVI  R2                             59;
+JLEQ  R1 R2                  this_CLK_v8;
+JMPI                        this_CLK_bad;
+this_CLK_v8:
+LDBI  R1                   this.sSecond;
+JLEQ  R1 R2                   this_CLK_wr;
+JMPI                        this_CLK_bad;
+this_CLK_wr:
+/* the date first (the firmware checks the day of the month), then the time: nothing is half written */
+LDWI  R1                     this.sYear;
+SUBI  R1                           2000;
+SHLI  R1  0                             16;
+LDBI  R2                    this.sMonth;
+SHLI  R2  0                              8;
+OR    R1 R1                          R2;
+LDBI  R2                      this.sDay;
+OR    R1 R1                          R2;
+EXTFN R1 R0 R0                       66;
+JTRUE R1                     this_CLK_wf;
+LDBI  R1                     this.sHour;
+SHLI  R1  0                             16;
+LDBI  R2                   this.sMinute;
+SHLI  R2  0                              8;
+OR    R1 R1                          R2;
+LDBI  R2                   this.sSecond;
+OR    R1 R1                          R2;
+EXTFN R1 R0 R0                       65;
+JTRUE R1                     this_CLK_wf;
+MOVI  R1                              1;
+SDBI  R1                       this.res;
+CALL                         this_CLK_rd;
+JMPI                        this_CLK_ack;
+this_CLK_wf:
+ADDI  R1                              1;
+SDBI  R1                       this.res;
+JMPI                        this_CLK_ack;
+this_CLK_bad:
+MOVI  R1                              2;
+SDBI  R1                       this.res;
+this_CLK_ack:
+MOVI  R2                              0;
+SDBI  R2                       this.Set;
+this_CLK_out:
+/* the output of the block: the clock has been set and it runs */
+LDBI  R1                    this.status;
+MOV   R0                             R1;
+ANDI  R0  0                              1;
+ANDI  R1  0                              8;
+JFLSE R1                     this_CLK_end;
+MOVI  R0                              0;
+this_CLK_end:
+    </Line>
+  </code>
+</LD_Unit>
+
+
+<LD_Unit Name="SCH" Group="Timer" Width="130" Height="148" Call="SCH">
+  <InParameter>
+    <p>Schedule:</p>
+    <p>days:</p>
+    <p>on:</p>
+    <p>off:</p>
+  </InParameter>
+  <types>SCH typedef
+    {
+      days:    byte;
+      tOn:    dword;
+      tOff:   dword;
+      Q:       byte;
+      EvOn:    byte;
+      EvOff:   byte;
+      err:     byte;
+      qprev:   byte;
+      run:     byte;
+      init:    byte;
+      prev:   dword;
+    }
+  </types>
+
+  <lists>
+    <Item Type="RECT" color="#808080" Style="box">
+      <Value/>
+      <xy x="1" y="20" />
+      <dimension width="127" height="125" />
+      <stroke Stroke="1" />
+      <fill Fill="1" />
+    </Item>
+    <Item Type="RECT" color="#eaffea" Style="box">
+      <Value/>
+      <xy x="2" y="20" />
+      <dimension width="127" height="124" />
+      <stroke Stroke="1" />
+      <fill Fill="1" />
+    </Item>
+    <Item Type="TEXT" color="#007a2a">
+      <Tag>SCH</Tag>
+      <xy x="48" y="34" />
+      <stroke Stroke="12" />
+    </Item>
+    <Item Type="TEXT" color="#8080ff">
+      <Tag>this</Tag>
+      <xy x="5" y="15" />
+      <stroke Stroke="14" />
+    </Item>
+    <Item Type="TEXT" color="#606060">
+      <Tag>Days</Tag>
+      <xy x="6" y="50" />
+      <stroke Stroke="10" />
+    </Item>
+    <Item Type="TEXT" color="#3030aa">
+      <Value>this.days</Value>
+      <xy x="56" y="50" />
+      <stroke Stroke="10" />
+    </Item>
+    <Item Type="TEXT" color="#606060">
+      <Tag>On</Tag>
+      <xy x="6" y="63" />
+      <stroke Stroke="10" />
+    </Item>
+    <Item Type="TEXT" color="#3030aa">
+      <Value>this.tOn</Value>
+      <xy x="56" y="63" />
+      <stroke Stroke="10" />
+    </Item>
+    <Item Type="TEXT" color="#606060">
+      <Tag>Off</Tag>
+      <xy x="6" y="76" />
+      <stroke Stroke="10" />
+    </Item>
+    <Item Type="TEXT" color="#3030aa">
+      <Value>this.tOff</Value>
+      <xy x="56" y="76" />
+      <stroke Stroke="10" />
+    </Item>
+    <Item Type="TEXT" color="#606060">
+      <Tag>Q</Tag>
+      <xy x="6" y="89" />
+      <stroke Stroke="10" />
+    </Item>
+    <Item Type="TEXT" color="#3030aa">
+      <Value>this.Q</Value>
+      <xy x="56" y="89" />
+      <stroke Stroke="10" />
+    </Item>
+    <Item Type="TEXT" color="#606060">
+      <Tag>Err</Tag>
+      <xy x="6" y="102" />
+      <stroke Stroke="10" />
+    </Item>
+    <Item Type="TEXT" color="#3030aa">
+      <Value>this.err</Value>
+      <xy x="56" y="102" />
+      <stroke Stroke="10" />
+    </Item>
+    <Item Type="TEXT" color="#606060">
+      <Tag>EvOn</Tag>
+      <xy x="6" y="115" />
+      <stroke Stroke="10" />
+    </Item>
+    <Item Type="TEXT" color="#3030aa">
+      <Value>this.EvOn</Value>
+      <xy x="56" y="115" />
+      <stroke Stroke="10" />
+    </Item>
+    <Item Type="TEXT" color="#606060">
+      <Tag>EvOff</Tag>
+      <xy x="6" y="128" />
+      <stroke Stroke="10" />
+    </Item>
+    <Item Type="TEXT" color="#3030aa">
+      <Value>this.EvOff</Value>
+      <xy x="56" y="128" />
+      <stroke Stroke="10" />
+    </Item>
+  </lists>
+  <icon>
+    <Item Type="TEXT" color="#000000">
+      <Tag>SCH</Tag>
+      <xy x="1" y="13" />
+      <stroke Stroke="8" />
+    </Item>
+  </icon>
+
+  <code>
+    <Line>
+JFLSE R0                  this_SCH_off;
+JMPI                      this_SCH_main;
+
+
+this_SCH_cv:
+MOVI  R3                              1;
+MOVI  R2                              0;
+JGEQ  R1 R2                  this_SCH_cv1;
+RET;
+this_SCH_cv1:
+MOVI  R2                         235959;
+JLEQ  R1 R2                  this_SCH_cv2;
+RET;
+this_SCH_cv2:
+MOVI  R5                          10000;
+DIV   R4 R1                          R5;
+MUL   R5 R4                          R5;
+SUB   R1 R1                          R5;
+MOVI  R5                            100;
+DIV   R2 R1                          R5;
+MUL   R5 R2                          R5;
+SUB   R1 R1                          R5;
+MOVI  R5                             23;
+JLEQ  R4 R5                  this_SCH_cv3;
+RET;
+this_SCH_cv3:
+MOVI  R5                             59;
+JLEQ  R2 R5                  this_SCH_cv4;
+RET;
+this_SCH_cv4:
+JLEQ  R1 R5                  this_SCH_cv5;
+RET;
+this_SCH_cv5:
+MULI  R4                           3600;
+MULI  R2                             60;
+ADD   R1 R1                          R4;
+ADD   R1 R1                          R2;
+MOVI  R3                              0;
+RET;
+
+this_SCH_main:
+LDBI  R1                      this.init;
+JTRUE R1                     this_SCH_go;
+/* first pass: the schedule starts as typed in the block; later it can be changed in the fields */
+MOVI  R1                      argument1;
+SDBI  R1                      this.days;
+MOVI  R1                      argument2;
+SDRI  R1                      this.tOn;
+MOVI  R1                      argument3;
+SDRI  R1                      this.tOff;
+MOVI  R1                              1;
+SDBI  R1                      this.init;
+this_SCH_go:
+/* the pulses last one pass */
+MOVI  R1                              0;
+SDBI  R1                      this.EvOn;
+SDBI  R1                     this.EvOff;
+/* the clock has to be set and to run */
+EXTFN R1 R0 R0                       67;
+MOV   R2                             R1;
+ANDI  R2  0                              8;
+JTRUE R2                  this_SCH_noclk;
+ANDI  R1  0                              1;
+JFLSE R1                  this_SCH_noclk;
+/* read the calendar so that the date and the time are of one moment */
+EXTFN R4 R0 R0                       64;
+EXTFN R5 R0 R0                       63;
+EXTFN R1 R0 R0                       64;
+SUB   R2 R1                          R4;
+JFLSE R2                     this_SCH_t1;
+MOV   R4                             R1;
+EXTFN R5 R0 R0                       63;
+this_SCH_t1:
+MOV   R6                             R4;
+SHRI  R6  0                             24;
+SUBI  R6                              1;
+MOV   R7                             R5;
+SHRI  R7  0                             16;
+MULI  R7                           3600;
+MOV   R3                             R5;
+SHRI  R3  0                              8;
+ANDI  R3  0                            255;
+MULI  R3                             60;
+ADD   R7 R7                          R3;
+MOV   R3                             R5;
+ANDI  R3  0                            255;
+ADD   R7 R7                          R3;
+LDRI  R1                      this.tOn;
+CALL                         this_SCH_cv;
+JTRUE R3                     this_SCH_bad;
+MOV   R13                            R1;
+LDRI  R1                     this.tOff;
+CALL                         this_SCH_cv;
+JTRUE R3                     this_SCH_bad;
+MOV   R14                            R1;
+/* the days (bit 0 = Monday ... bit 6 = Sunday): R6 = today is selected, R5 = yesterday is selected */
+LDBI  R1                      this.days;
+SHR   R2 R1                          R6;
+ANDI  R2  0                             1;
+MOV   R3                             R6;
+JTRUE R3                     this_SCH_pd;
+MOVI  R3                              7;
+this_SCH_pd:
+SUBI  R3                              1;
+SHR   R4 R1                          R3;
+ANDI  R4  0                             1;
+MOV   R6                             R2;
+MOV   R5                             R4;
+MOVI  R15                             0;
+SUB   R1 R13                         R14;
+JFLSE R1                  this_SCH_evonly;
+JGRE  R14 R13                 this_SCH_same;
+JFLSE R6                     this_SCH_o2;
+JGEQ  R7 R13                   this_SCH_q1;
+this_SCH_o2:
+JFLSE R5                     this_SCH_qd;
+JGRE  R14 R7                  this_SCH_q1;
+JMPI                          this_SCH_qd;
+this_SCH_same:
+JFLSE R6                     this_SCH_qd;
+JGRE  R13 R7                   this_SCH_qd;
+JGRE  R14 R7                  this_SCH_q1;
+JMPI                          this_SCH_qd;
+this_SCH_q1:
+MOVI  R15                             1;
+this_SCH_qd:
+/* events: the start and the end of the window (not on the first pass after the start) */
+LDBI  R1                       this.run;
+JFLSE R1                       this_SCH_ev;
+LDBI  R2                     this.qprev;
+SUB   R3 R15                         R2;
+JFLSE R3                       this_SCH_ev;
+JFLSE R15                    this_SCH_fall;
+MOVI  R1                              1;
+SDBI  R1                      this.EvOn;
+JMPI                           this_SCH_ev;
+this_SCH_fall:
+MOVI  R1                              1;
+SDBI  R1                     this.EvOff;
+JMPI                           this_SCH_ev;
+/* on = off: no window, only the event EvOn at that second of a selected day */
+this_SCH_evonly:
+LDBI  R1                       this.run;
+JFLSE R1                       this_SCH_ev;
+LDRI  R1                      this.prev;
+JGEQ  R7 R1                    this_SCH_e1;
+JGRE  R13 R1                    this_SCH_ey;
+JGEQ  R7 R13                    this_SCH_et;
+JMPI                           this_SCH_ev;
+this_SCH_e1:
+JGEQ  R1 R13                    this_SCH_ev;
+JGRE  R13 R7                    this_SCH_ev;
+this_SCH_et:
+JFLSE R6                      this_SCH_ev;
+JMPI                        this_SCH_fire;
+this_SCH_ey:
+JFLSE R5                      this_SCH_ev;
+this_SCH_fire:
+MOVI  R1                              1;
+SDBI  R1                      this.EvOn;
+this_SCH_ev:
+SDRI  R7                       this.prev;
+SDBI  R15                         this.Q;
+SDBI  R15                     this.qprev;
+MOVI  R1                              1;
+SDBI  R1                       this.run;
+MOVI  R1                              0;
+SDBI  R1                       this.err;
+MOV   R0                            R15;
+JMPI                          this_SCH_end;
+this_SCH_bad:
+MOVI  R1                              1;
+JMPI                          this_SCH_err;
+this_SCH_noclk:
+MOVI  R1                              2;
+this_SCH_err:
+SDBI  R1                       this.err;
+JMPI                         this_SCH_zero;
+this_SCH_off:
+MOVI  R1                              0;
+SDBI  R1                       this.err;
+this_SCH_zero:
+MOVI  R1                              0;
+SDBI  R1                         this.Q;
+SDBI  R1                      this.EvOn;
+SDBI  R1                     this.EvOff;
+SDBI  R1                     this.qprev;
+SDBI  R1                       this.run;
+MOVI  R0                              0;
+this_SCH_end:
+    </Line>
+  </code>
+</LD_Unit>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+<!-- Paste the <LD_Unit> elements into GUnits.xml (next to GTM / SEND). Firmware needs EXTFN 63..69 (firmware_all_changes.patch).
+     Setters (RTWT/RTWD/RTWU) act when the rung is true: call them on a pulse, not on every scan. -->
+  <LD_Unit Name="RTT" Group="Message" Width="120" Height="65">
+      <InParameter>
+        <p>Time (packed h:m:s):</p>
+      </InParameter>
+      <types></types>
+      <lists>
+        <Item Type="RECT" color="#c7c7c7">
+          <Value/>
+          <xy x="25" y="22" />
+          <dimension width="70" height="20" />
+          <stroke Stroke="1" />
+          <fill Fill="1" />
+        </Item>
+        <Item Type="TEXT" color="#0050c8">
+          <Tag>RTT</Tag>
+          <xy x="40" y="37" />
+          <stroke Stroke="14" />
+        </Item>
+        <Item Type="TEXT" color="#8080ff">
+          <Tag>this</Tag>
+          <xy x="25" y="15" />
+          <stroke Stroke="14" />
+        </Item>
+        <Item Type="TEXT" color="#000000">
+          <Value>this</Value>
+          <xy x="25" y="56" />
+          <stroke Stroke="11" />
+        </Item>
+      </lists>
+      <icon>
+        <Item Type="TEXT" color="#000000">
+          <Value>RTT</Value>
+          <xy x="1" y="13" />
+          <stroke Stroke="8" />
+        </Item>
+      </icon>
+      <code>
+        <Line>
+              EXTFN R1         R0            R0 63;
+              SDRI  R1 argument0;
+        </Line>
+      </code>
+    </LD_Unit>
+  <LD_Unit Name="RTD" Group="Message" Width="120" Height="65">
+      <InParameter>
+        <p>Date (packed y.m.d + weekday):</p>
+      </InParameter>
+      <types></types>
+      <lists>
+        <Item Type="RECT" color="#c7c7c7">
+          <Value/>
+          <xy x="25" y="22" />
+          <dimension width="70" height="20" />
+          <stroke Stroke="1" />
+          <fill Fill="1" />
+        </Item>
+        <Item Type="TEXT" color="#0050c8">
+          <Tag>RTD</Tag>
+          <xy x="40" y="37" />
+          <stroke Stroke="14" />
+        </Item>
+        <Item Type="TEXT" color="#8080ff">
+          <Tag>this</Tag>
+          <xy x="25" y="15" />
+          <stroke Stroke="14" />
+        </Item>
+        <Item Type="TEXT" color="#000000">
+          <Value>this</Value>
+          <xy x="25" y="56" />
+          <stroke Stroke="11" />
+        </Item>
+      </lists>
+      <icon>
+        <Item Type="TEXT" color="#000000">
+          <Value>RTD</Value>
+          <xy x="1" y="13" />
+          <stroke Stroke="8" />
+        </Item>
+      </icon>
+      <code>
+        <Line>
+              EXTFN R1         R0            R0 64;
+              SDRI  R1 argument0;
+        </Line>
+      </code>
+    </LD_Unit>
+  <LD_Unit Name="RTU" Group="Message" Width="120" Height="65">
+      <InParameter>
+        <p>Unix time (s since 1970):</p>
+      </InParameter>
+      <types></types>
+      <lists>
+        <Item Type="RECT" color="#c7c7c7">
+          <Value/>
+          <xy x="25" y="22" />
+          <dimension width="70" height="20" />
+          <stroke Stroke="1" />
+          <fill Fill="1" />
+        </Item>
+        <Item Type="TEXT" color="#0050c8">
+          <Tag>RTU</Tag>
+          <xy x="40" y="37" />
+          <stroke Stroke="14" />
+        </Item>
+        <Item Type="TEXT" color="#8080ff">
+          <Tag>this</Tag>
+          <xy x="25" y="15" />
+          <stroke Stroke="14" />
+        </Item>
+        <Item Type="TEXT" color="#000000">
+          <Value>this</Value>
+          <xy x="25" y="56" />
+          <stroke Stroke="11" />
+        </Item>
+      </lists>
+      <icon>
+        <Item Type="TEXT" color="#000000">
+          <Value>RTU</Value>
+          <xy x="1" y="13" />
+          <stroke Stroke="8" />
+        </Item>
+      </icon>
+      <code>
+        <Line>
+              EXTFN R1         R0            R0 68;
+              SDRI  R1 argument0;
+        </Line>
+      </code>
+    </LD_Unit>
+  <LD_Unit Name="RTS" Group="Message" Width="120" Height="65">
+      <InParameter>
+        <p>Status (1 valid, 2 LSE, 4 LSI, 8 fault):</p>
+      </InParameter>
+      <types></types>
+      <lists>
+        <Item Type="RECT" color="#c7c7c7">
+          <Value/>
+          <xy x="25" y="22" />
+          <dimension width="70" height="20" />
+          <stroke Stroke="1" />
+          <fill Fill="1" />
+        </Item>
+        <Item Type="TEXT" color="#0050c8">
+          <Tag>RTS</Tag>
+          <xy x="40" y="37" />
+          <stroke Stroke="14" />
+        </Item>
+        <Item Type="TEXT" color="#8080ff">
+          <Tag>this</Tag>
+          <xy x="25" y="15" />
+          <stroke Stroke="14" />
+        </Item>
+        <Item Type="TEXT" color="#000000">
+          <Value>this</Value>
+          <xy x="25" y="56" />
+          <stroke Stroke="11" />
+        </Item>
+      </lists>
+      <icon>
+        <Item Type="TEXT" color="#000000">
+          <Value>RTS</Value>
+          <xy x="1" y="13" />
+          <stroke Stroke="8" />
+        </Item>
+      </icon>
+      <code>
+        <Line>
+              EXTFN R1         R0            R0 67;
+              SDRI  R1 argument0;
+        </Line>
+      </code>
+    </LD_Unit>
+  <LD_Unit Name="RTWT" Group="Message" Width="120" Height="90">
+      <InParameter>
+        <p>Time to set:</p>
+        <p>Result (0 ok, 1 bad, 2 no clock):</p>
+      </InParameter>
+      <types></types>
+      <lists>
+        <Item Type="RECT" color="#c7c7c7">
+          <Value/>
+          <xy x="25" y="22" />
+          <dimension width="70" height="20" />
+          <stroke Stroke="1" />
+          <fill Fill="1" />
+        </Item>
+        <Item Type="TEXT" color="#0050c8">
+          <Tag>RTWT</Tag>
+          <xy x="40" y="37" />
+          <stroke Stroke="14" />
+        </Item>
+        <Item Type="TEXT" color="#8080ff">
+          <Tag>this</Tag>
+          <xy x="25" y="15" />
+          <stroke Stroke="14" />
+        </Item>
+        <Item Type="TEXT" color="#000000">
+          <Value>this</Value>
+          <xy x="25" y="55" />
+          <stroke Stroke="11" />
+        </Item>
+        <Item Type="TEXT" color="#8080ff">
+          <Tag>argument1</Tag>
+          <xy x="25" y="70" />
+          <stroke Stroke="12" />
+        </Item>
+        <Item Type="TEXT" color="#000000">
+          <Value>argument1</Value>
+          <xy x="25" y="82" />
+          <stroke Stroke="11" />
+        </Item>
+      </lists>
+      <icon>
+        <Item Type="TEXT" color="#000000">
+          <Value>RTWT</Value>
+          <xy x="1" y="13" />
+          <stroke Stroke="8" />
+        </Item>
+      </icon>
+      <code>
+        <Line>
+              JFLSE R0          4;
+              LDRI  R1 argument0;
+              EXTFN R1         R0            R0 65;
+              SDRI  R1 argument1;
+        </Line>
+      </code>
+    </LD_Unit>
+  <LD_Unit Name="RTWD" Group="Message" Width="120" Height="90">
+      <InParameter>
+        <p>Date to set:</p>
+        <p>Result (0 ok, 1 bad, 2 no clock):</p>
+      </InParameter>
+      <types></types>
+      <lists>
+        <Item Type="RECT" color="#c7c7c7">
+          <Value/>
+          <xy x="25" y="22" />
+          <dimension width="70" height="20" />
+          <stroke Stroke="1" />
+          <fill Fill="1" />
+        </Item>
+        <Item Type="TEXT" color="#0050c8">
+          <Tag>RTWD</Tag>
+          <xy x="40" y="37" />
+          <stroke Stroke="14" />
+        </Item>
+        <Item Type="TEXT" color="#8080ff">
+          <Tag>this</Tag>
+          <xy x="25" y="15" />
+          <stroke Stroke="14" />
+        </Item>
+        <Item Type="TEXT" color="#000000">
+          <Value>this</Value>
+          <xy x="25" y="55" />
+          <stroke Stroke="11" />
+        </Item>
+        <Item Type="TEXT" color="#8080ff">
+          <Tag>argument1</Tag>
+          <xy x="25" y="70" />
+          <stroke Stroke="12" />
+        </Item>
+        <Item Type="TEXT" color="#000000">
+          <Value>argument1</Value>
+          <xy x="25" y="82" />
+          <stroke Stroke="11" />
+        </Item>
+      </lists>
+      <icon>
+        <Item Type="TEXT" color="#000000">
+          <Value>RTWD</Value>
+          <xy x="1" y="13" />
+          <stroke Stroke="8" />
+        </Item>
+      </icon>
+      <code>
+        <Line>
+              JFLSE R0          4;
+              LDRI  R1 argument0;
+              EXTFN R1         R0            R0 66;
+              SDRI  R1 argument1;
+        </Line>
+      </code>
+    </LD_Unit>
+  <LD_Unit Name="RTWU" Group="Message" Width="120" Height="90">
+      <InParameter>
+        <p>Unix time to set:</p>
+        <p>Result (0 ok, 1 bad, 2 no clock):</p>
+      </InParameter>
+      <types></types>
+      <lists>
+        <Item Type="RECT" color="#c7c7c7">
+          <Value/>
+          <xy x="25" y="22" />
+          <dimension width="70" height="20" />
+          <stroke Stroke="1" />
+          <fill Fill="1" />
+        </Item>
+        <Item Type="TEXT" color="#0050c8">
+          <Tag>RTWU</Tag>
+          <xy x="40" y="37" />
+          <stroke Stroke="14" />
+        </Item>
+        <Item Type="TEXT" color="#8080ff">
+          <Tag>this</Tag>
+          <xy x="25" y="15" />
+          <stroke Stroke="14" />
+        </Item>
+        <Item Type="TEXT" color="#000000">
+          <Value>this</Value>
+          <xy x="25" y="55" />
+          <stroke Stroke="11" />
+        </Item>
+        <Item Type="TEXT" color="#8080ff">
+          <Tag>argument1</Tag>
+          <xy x="25" y="70" />
+          <stroke Stroke="12" />
+        </Item>
+        <Item Type="TEXT" color="#000000">
+          <Value>argument1</Value>
+          <xy x="25" y="82" />
+          <stroke Stroke="11" />
+        </Item>
+      </lists>
+      <icon>
+        <Item Type="TEXT" color="#000000">
+          <Value>RTWU</Value>
+          <xy x="1" y="13" />
+          <stroke Stroke="8" />
+        </Item>
+      </icon>
+      <code>
+        <Line>
+              JFLSE R0          4;
+              LDRI  R1 argument0;
+              EXTFN R1         R0            R0 69;
+              SDRI  R1 argument1;
+        </Line>
+      </code>
+    </LD_Unit>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+<!-- Paste both <LD_Unit> elements into GUnits.xml (next to GTM / SEND). Firmware needs EXTFN 61/62 (modbus_master.patch). -->
+ <LD_Unit Name="MBW" Group="Message" Width="120" Height="100">
+      <InParameter>
+        <p>Slave (0..169):</p>
+        <p>Register:</p>
+        <p>Count (1..123):</p>
+        <p>Data:</p>
+        <p>Result:</p>
+      </InParameter>
+      <types></types>
+      <lists>
+        <Item Type="RECT" color="#c7c7c7">
+          <Value/>
+          <xy x="25" y="25" />
+          <dimension width="70" height="20" />
+          <stroke Stroke="1" />
+          <fill Fill="1" />
+        </Item>
+        <Item Type="TEXT" color="#0050c8">
+          <Tag>MBW</Tag>
+          <xy x="40" y="40" />
+          <stroke Stroke="14" />
+        </Item>
+      </lists>
+      <icon>
+        <Item Type="TEXT" color="#000000">
+          <Value>MBW</Value>
+          <xy x="1" y="13" />
+          <stroke Stroke="8" />
+        </Item>
+      </icon>
+      <code>
+        <Line>
+              JFLSE R0          9;
+              LDRI  R1 argument0;
+              LDRI  R2 argument2;
+              SHLI  R2          0             8;
+              OR    R1         R1            R2;
+              LDRI  R2 argument1;
+              ADDRL R3 argument3;
+              EXTFN R1         R2            R3 61;
+              SDRI  R1 argument4;
+        </Line>
+      </code>
+    </LD_Unit>
+
+ <LD_Unit Name="MBS" Group="Message" Width="120" Height="70">
+      <InParameter>
+        <p>Status:</p>
+      </InParameter>
+      <types></types>
+      <lists>
+        <Item Type="RECT" color="#c7c7c7">
+          <Value/>
+          <xy x="25" y="25" />
+          <dimension width="70" height="20" />
+          <stroke Stroke="1" />
+          <fill Fill="1" />
+        </Item>
+        <Item Type="TEXT" color="#0050c8">
+          <Tag>MBS</Tag>
+          <xy x="40" y="40" />
+          <stroke Stroke="14" />
+        </Item>
+      </lists>
+      <icon>
+        <Item Type="TEXT" color="#000000">
+          <Value>MBS</Value>
+          <xy x="1" y="13" />
+          <stroke Stroke="8" />
+        </Item>
+      </icon>
+      <code>
+        <Line>
+              EXTFN R1         R0            R0 62;
+              SDRI  R1 argument0;
+        </Line>
+      </code>
+    </LD_Unit>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+<LD_Unit Name="MOV" Group="Move" Width="120" Height="90">
+      <InParameter>
+        <p>Src:</p>
+        <p>Dst:</p>
+      </InParameter>
+      <lists>
+        <Item Type="RECT" color="#808080"  Style="box">
+          <xy x="1" y="0" />
+          <dimension width="117" height="89" />
+          <stroke Stroke="1" />
+          <fill Fill="1" />
+        </Item>
+        <Item Type="RECT" color="#f3fff3"  Style="box">
+          <xy x="2" y="0" />
+          <dimension width="117" height="88" />
+          <stroke Stroke="1" />
+          <fill Fill="1" />
+        </Item>
+        <Item Type="RECT" color="#555599">
+          <xy x="68" y="0" />
+          <dimension width="48" height="15" />
+          <stroke Stroke="1" />
+          <fill Fill="1" />
+        </Item>
+        <Item Type="TEXT" color="#55ffff">
+          <Tag>MOV</Tag>
+          <xy x="80" y="10" />
+          <stroke Stroke="10" />
+        </Item>
+        <Item Type="TEXT" color="#aaaaaa">
+          <Tag>Src</Tag>
+          <xy x="5" y="12" />
+          <stroke Stroke="10" />
+        </Item>
+        <Item Type="TEXT" color="#8080ff">
+          <Tag>argument0</Tag>
+          <xy x="5" y="27" />
+          <stroke Stroke="14" />
+        </Item>
+        <Item Type="TEXT" color="#000000">
+          <Value>argument0</Value>
+          <xy x="5" y="40" />
+          <stroke Stroke="12" />
+        </Item>
+        <Item Type="TEXT" color="#aaaaaa">
+          <Value>Dst</Value>
+          <xy x="5" y="58" />
+          <stroke Stroke="10" />
+        </Item>
+        <Item Type="TEXT" color="#8080ff">
+          <Tag>argument1</Tag>
+          <xy x="5" y="70" />
+          <stroke Stroke="14" />
+        </Item>
+        <Item Type="TEXT" color="#000000">
+          <Value>argument1</Value>
+          <xy x="5" y="84" />
+          <stroke Stroke="12" />
+        </Item>
+      </lists>
+      <icon>
+        <Item Type="TEXT" color="#000000">
+          <Value>MOV</Value>
+          <xy x="1" y="13" />
+          <stroke Stroke="8" />
+        </Item>
+      </icon>
+      <code>
+        <Line>
+              JFLSE R0                       3;
+              %LOAD_DATA_TYPE%  R2   argument0;  
+              %STORE_DATA_TYPE%  R2  argument1;
+        </Line>
+      </code>
+    </LD_Unit>
+
+
+
+
+
+
+    <LD_Unit Name="GETB" Group="Move" Width="120" Height="100">
+      <InParameter>
+        <p>Src (dword):</p>
+        <p>Offset (0..3):</p>
+        <p>Dst:</p>
+      </InParameter>
+      <lists>
+        <Item Type="RECT" color="#808080"  Style="box">
+          <xy x="1" y="0" />
+          <dimension width="117" height="99" />
+          <stroke Stroke="1" />
+          <fill Fill="1" />
+        </Item>
+        <Item Type="RECT" color="#f3fff3"  Style="box">
+          <xy x="2" y="0" />
+          <dimension width="117" height="98" />
+          <stroke Stroke="1" />
+          <fill Fill="1" />
+        </Item>
+        <Item Type="RECT" color="#555599">
+          <xy x="68" y="0" />
+          <dimension width="48" height="15" />
+          <stroke Stroke="1" />
+          <fill Fill="1" />
+        </Item>
+        <Item Type="TEXT" color="#55ffff">
+          <Tag>GETB</Tag>
+          <xy x="76" y="10" />
+          <stroke Stroke="10" />
+        </Item>
+        <Item Type="TEXT" color="#8080ff">
+          <Tag>argument0</Tag>
+          <xy x="5" y="25" />
+          <stroke Stroke="13" />
+        </Item>
+        <Item Type="TEXT" color="#000000">
+          <Tag>offset:</Tag>
+          <xy x="5" y="45" />
+          <stroke Stroke="12" />
+        </Item>
+        <Item Type="TEXT" color="#8080ff">
+          <Tag>argument1</Tag>
+          <xy x="52" y="45" />
+          <stroke Stroke="13" />
+        </Item>
+        <Item Type="TEXT" color="#8080ff">
+          <Tag>argument2</Tag>
+          <xy x="5" y="70" />
+          <stroke Stroke="13" />
+        </Item>
+        <Item Type="TEXT" color="#000000">
+          <Value>argument2</Value>
+          <xy x="5" y="85" />
+          <stroke Stroke="12" />
+        </Item>
+      </lists>
+      <icon>
+        <Item Type="TEXT" color="#000000">
+          <Value>GETB</Value>
+          <xy x="1" y="13" />
+          <stroke Stroke="8" />
+        </Item>
+      </icon>
+      <code>
+        <Line>
+              JFLSE R0                    4;
+              ADDRL R1            argument0;
+              LDB   R2        R1  argument1;
+              %STORE_DATA_TYPE% R2 argument2;
+        </Line>
+      </code>
+    </LD_Unit>
+
+    <LD_Unit Name="SETB" Group="Move" Width="120" Height="100">
+      <InParameter>
+        <p>Src:</p>
+        <p>Dst (dword):</p>
+        <p>Offset (0..3):</p>
+      </InParameter>
+      <lists>
+        <Item Type="RECT" color="#808080">
+          <xy x="1" y="0" />
+          <dimension width="117" height="99" />
+          <stroke Stroke="1" />
+          <fill Fill="1" />
+        </Item>
+        <Item Type="RECT" color="#f3fff3">
+          <xy x="2" y="0" />
+          <dimension width="117" height="98" />
+          <stroke Stroke="1" />
+          <fill Fill="1" />
+        </Item>
+        <Item Type="RECT" color="#555599">
+          <xy x="68" y="0" />
+          <dimension width="48" height="15" />
+          <stroke Stroke="1" />
+          <fill Fill="1" />
+        </Item>
+        <Item Type="TEXT" color="#55ffff">
+          <Tag>SETB</Tag>
+          <xy x="76" y="10" />
+          <stroke Stroke="10" />
+        </Item>
+        <Item Type="TEXT" color="#8080ff">
+          <Tag>argument0</Tag>
+          <xy x="5" y="25" />
+          <stroke Stroke="13" />
+        </Item>
+        <Item Type="TEXT" color="#000000">
+          <Value>argument0</Value>
+          <xy x="5" y="40" />
+          <stroke Stroke="12" />
+        </Item>
+        <Item Type="TEXT" color="#8080ff">
+          <Tag>argument1</Tag>
+          <xy x="5" y="65" />
+          <stroke Stroke="13" />
+        </Item>
+        <Item Type="TEXT" color="#000000">
+          <Tag>offset:</Tag>
+          <xy x="5" y="85" />
+          <stroke Stroke="12" />
+        </Item>
+        <Item Type="TEXT" color="#8080ff">
+          <Tag>argument2</Tag>
+          <xy x="52" y="85" />
+          <stroke Stroke="13" />
+        </Item>
+      </lists>
+      <icon>
+        <Item Type="TEXT" color="#000000">
+          <Value>SETB</Value>
+          <xy x="1" y="13" />
+          <stroke Stroke="8" />
+        </Item>
+      </icon>
+      <code>
+        <Line>
+              JFLSE R0                    4;
+              %LOAD_DATA_TYPE%  R2 argument0;
+              ADDRL R1            argument1;
+              SDB   R1        R2  argument2;
+        </Line>
+      </code>
+    </LD_Unit>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+<LD_Unit Name="CTU" Group="Counters" Width="85" Height="100"  Call="CTU">
+    <types>
+    CTU typedef
+    {
+      R:       byte;
+      PV:      dword;
+      Q:       byte;
+      CV:      dword;
+      trig:    byte;
+    }
+    
+    </types>
+      <InParameter>
+        <p>Object:</p>
+        <p>PT:</p>
+      </InParameter>
+      <lists>
+        <Item Type="LINEX" color="#808080">
+          <xy x="0" y="40" />
+          <x2y2 x="50" y="40" />
+          <stroke Stroke="1" />
+        </Item>
+        <Item Type="RECT" color="#808080" Style="box">
+          <xy x="1" y="20" />
+          <dimension width="84" height="77" />
+          <stroke Stroke="1" />
+          <fill Fill="1" />
+        </Item>
+        <Item Type="RECT" color="#f3f3f3" Style="box" >
+          <xy x="2" y="20" />
+          <dimension width="84" height="76" Style="box" />
+          <stroke Stroke="1" />
+          <fill Fill="1" />
+        </Item>
+        <Item Type="RECT" color="#555555"  Style="box" >
+          <xy x="1" y="20" />
+          <dimension width="80" height="15" />
+          <stroke Stroke="1" />
+          <fill Fill="1" />
+        </Item>
+        <Item Type="TEXT" color="#ffdd55">
+          <Tag>CTU</Tag>
+          <xy x="25" y="30" />
+          <stroke Stroke="10" />
+        </Item>
+        <Item Type="TEXT" color="#8080ff">
+          <Tag>this</Tag>
+          <xy x="5" y="15" />
+          <stroke Stroke="14" />
+        </Item>
+        <Item Type="TEXT" color="#6060dd">
+          <Tag>Q</Tag>
+          <xy x="65" y="30" />
+          <stroke Stroke="11" />
+        </Item>
+        <Item Type="TEXT" color="#6060dd">
+          <Tag>PV</Tag>
+          <xy x="5" y="45" />
+          <stroke Stroke="11" />
+        </Item>
+        <Item Type="TEXT" color="#606060">
+          <Tag>argument1</Tag>
+          <xy x="5" y="55" />
+          <stroke Stroke="11" />
+        </Item>
+        <Item Type="TEXT" color="#6060dd">
+          <Tag>CV:</Tag>
+          <xy x="5" y="75" />
+          <stroke Stroke="11" />
+        </Item>
+        <Item Type="TEXT" color="#606060">
+          <Value>this.CV</Value>
+          <xy x="5" y="85" />
+          <stroke Stroke="11" />
+        </Item>
+      </lists>
+      <icon>
+        <Item Type="TEXT" color="#000000">
+          <Tag>CTU</Tag>
+          <xy x="1" y="13" />
+          <stroke Stroke="8" />
+        </Item>
+      </icon>
+
+
+
+      <code>
+        <Line>
+
+        MOVI  R1      argument1;
+        SDRI  R1        this.PV;
+        LDBI  R1         this.R; 
+        JFLSE R1              8;
+        MOVI  R2              0;
+        SDRI  R2        this.CV;
+        SDBI  R2         this.Q;
+        SDBI  R2         this.R;
+        SDBI  R2      this.trig;
+        MOV   R0             R2;
+        JMPI                 17;
+
+        MOV   R1             R0;    
+        LDBI  R2      this.trig;
+        RBIT  R2              0;
+        AND   R2 R2          R1;
+        SDBI  R1      this.trig;
+        JFLSE R2              4;
+        
+        LDRI  R3        this.CV;
+        ADDI  R3              1;
+        SDRI  R3        this.CV;
+
+        LDRI  R3        this.CV; 
+        LDRI  R4        this.PV;
+        
+        MOVI  R5              1;
+        JGEQ  R3 R4           2; 
+        MOVI  R5              0;
+        SDBI  R5         this.Q;
+        MOV   R0             R5;
+        </Line>
+      </code>
+
+    </LD_Unit>
+   
+
+
+
+
+<!--  - -  - - - - - - - - - - Math - - - - - - - - - - - - - - - - - - -->    
+
+
+<LD_Unit Name="ADD" Group="Math" Width="120" Height="153">
+
+      <InParameter>
+        <p>Dest</p>
+        <p>A   </p>
+        <p>B   </p>
+      </InParameter>
+      <lists>
+        <Item Type="RECT" color="#808080" Style="box">
+          <xy x="1" y="0" />
+          <dimension width="117" height="153" />
+          <stroke Stroke="1" />
+          <fill Fill="1" />
+        </Item>
+        <Item Type="RECT" color="#f3f3ff" Style="box">
+          <xy x="2" y="0" />
+          <dimension width="117" height="152" />
+          <stroke Stroke="1" />
+          <fill Fill="1" />
+        </Item>
+        <Item Type="RECT" color="#555599">
+          <xy x="68" y="0" />
+          <dimension width="48" height="15" />
+          <stroke Stroke="1" />
+          <fill Fill="1" />
+        </Item>
+        <Item Type="TEXT" color="#55ffff">
+          <Tag>ADD</Tag>
+          <xy x="80" y="10" />
+          <stroke Stroke="10" />
+        </Item>
+        <Item Type="TEXT" color="#aaaaaa">
+          <Tag>Dest</Tag>
+          <xy x="5" y="12" />
+          <stroke Stroke="10" />
+        </Item>
+        <Item Type="TEXT" color="#8080ff">
+          <Tag>argument0</Tag>
+          <xy x="5" y="29" />
+          <stroke Stroke="14" />
+        </Item>
+        <Item Type="TEXT" color="#000000">
+          <Value>argument0</Value>
+          <xy x="5" y="46" />
+          <stroke Stroke="12" />
+        </Item>
+
+
+
+
+
+        <Item Type="TEXT" color="#aaaaaa">
+          <Tag>A</Tag>
+          <xy x="5" y="63" />
+          <stroke Stroke="10" />
+        </Item>
+        <Item Type="TEXT" color="#8080ff">
+          <Tag>argument1</Tag>
+          <xy x="5" y="80" />
+          <stroke Stroke="14" />
+        </Item>
+        <Item Type="TEXT" color="#000000">
+          <Value>argument1</Value>
+          <xy x="5" y="97" />
+          <stroke Stroke="12" />
+        </Item>
+
+
+
+        <Item Type="TEXT" color="#aaaaaa">
+          <Tag>B</Tag>
+          <xy x="5" y="114" />
+          <stroke Stroke="10" />
+        </Item>
+        <Item Type="TEXT" color="#8080ff">
+          <Tag>argument2</Tag>
+          <xy x="5" y="131" />
+          <stroke Stroke="14" />
+        </Item>
+        <Item Type="TEXT" color="#000000">
+          <Value>argument2</Value>
+          <xy x="5" y="148" />
+          <stroke Stroke="12" />
+        </Item>
+      </lists>
+
+      <icon>
+        <Item Type="TEXT" color="#000000">
+          <Value>ADD</Value>
+          <xy x="1" y="13" />
+          <stroke Stroke="8" />
+        </Item>
+      </icon>
+      <code>
+              JFLSE R0                    5;
+              %LOAD_DATA_TYPE% R2 argument1;
+              %LOAD_DATA_TYPE% R3 argument2;
+              ADD R2  R3 R2;
+              %STORE_DATA_TYPE% R2 argument0; 
+      </code>
+    </LD_Unit>
+   
+
+
+
+
+
+
+
+
+
+
+
+
+
+<LD_Unit Name="SUB" Group="Math" Width="120" Height="153">
+
+      <InParameter>
+        <p>Dest</p>
+        <p>A   </p>
+        <p>B   </p>
+      </InParameter>
+      <lists>
+        <Item Type="RECT" color="#808080" Style="box">
+          <xy x="1" y="0" />
+          <dimension width="117" height="153" />
+          <stroke Stroke="1" />
+          <fill Fill="1" />
+        </Item>
+        <Item Type="RECT" color="#f3f3ff" Style="box">
+          <xy x="2" y="0" />
+          <dimension width="117" height="152" />
+          <stroke Stroke="1" />
+          <fill Fill="1" />
+        </Item>
+        <Item Type="RECT" color="#555599">
+          <xy x="68" y="0" />
+          <dimension width="48" height="15" />
+          <stroke Stroke="1" />
+          <fill Fill="1" />
+        </Item>
+        <Item Type="TEXT" color="#55ffff">
+          <Tag>SUB</Tag>
+          <xy x="80" y="10" />
+          <stroke Stroke="10" />
+        </Item>
+        <Item Type="TEXT" color="#aaaaaa">
+          <Tag>Dest</Tag>
+          <xy x="5" y="12" />
+          <stroke Stroke="10" />
+        </Item>
+        <Item Type="TEXT" color="#8080ff">
+          <Tag>argument0</Tag>
+          <xy x="5" y="29" />
+          <stroke Stroke="14" />
+        </Item>
+        <Item Type="TEXT" color="#000000">
+          <Value>argument0</Value>
+          <xy x="5" y="46" />
+          <stroke Stroke="12" />
+        </Item>
+
+
+
+
+
+        <Item Type="TEXT" color="#aaaaaa">
+          <Tag>A</Tag>
+          <xy x="5" y="63" />
+          <stroke Stroke="10" />
+        </Item>
+        <Item Type="TEXT" color="#8080ff">
+          <Tag>argument1</Tag>
+          <xy x="5" y="80" />
+          <stroke Stroke="14" />
+        </Item>
+        <Item Type="TEXT" color="#000000">
+          <Value>argument1</Value>
+          <xy x="5" y="97" />
+          <stroke Stroke="12" />
+        </Item>
+
+
+
+        <Item Type="TEXT" color="#aaaaaa">
+          <Tag>B</Tag>
+          <xy x="5" y="114" />
+          <stroke Stroke="10" />
+        </Item>
+        <Item Type="TEXT" color="#8080ff">
+          <Tag>argument2</Tag>
+          <xy x="5" y="131" />
+          <stroke Stroke="14" />
+        </Item>
+        <Item Type="TEXT" color="#000000">
+          <Value>argument2</Value>
+          <xy x="5" y="148" />
+          <stroke Stroke="12" />
+        </Item>
+      </lists>
+
+      <icon>
+        <Item Type="TEXT" color="#000000">
+          <Value>SUB</Value>
+          <xy x="1" y="13" />
+          <stroke Stroke="8" />
+        </Item>
+      </icon>
+      <code>
+              JFLSE R0                    5;
+              %LOAD_DATA_TYPE% R2 argument1;
+              %LOAD_DATA_TYPE% R3 argument2;
+              SUB R2  R3 R2;
+              %STORE_DATA_TYPE% R2 argument0; 
+      </code>
+    </LD_Unit>
+   
+
+
+
+
+
+
+<LD_Unit Name="MUL" Group="Math" Width="120" Height="153">
+
+      <InParameter>
+        <p>Dest</p>
+        <p>A   </p>
+        <p>B   </p>
+      </InParameter>
+      <lists>
+        <Item Type="RECT" color="#808080" Style="box">
+          <xy x="1" y="0" />
+          <dimension width="117" height="153" />
+          <stroke Stroke="1" />
+          <fill Fill="1" />
+        </Item>
+        <Item Type="RECT" color="#f3f3ff" Style="box">
+          <xy x="2" y="0" />
+          <dimension width="117" height="152" />
+          <stroke Stroke="1" />
+          <fill Fill="1" />
+        </Item>
+        <Item Type="RECT" color="#555599">
+          <xy x="68" y="0" />
+          <dimension width="48" height="15" />
+          <stroke Stroke="1" />
+          <fill Fill="1" />
+        </Item>
+        <Item Type="TEXT" color="#55ffff">
+          <Tag>MUL</Tag>
+          <xy x="80" y="10" />
+          <stroke Stroke="10" />
+        </Item>
+        <Item Type="TEXT" color="#aaaaaa">
+          <Tag>Dest</Tag>
+          <xy x="5" y="12" />
+          <stroke Stroke="10" />
+        </Item>
+        <Item Type="TEXT" color="#8080ff">
+          <Tag>argument0</Tag>
+          <xy x="5" y="29" />
+          <stroke Stroke="14" />
+        </Item>
+        <Item Type="TEXT" color="#000000">
+          <Value>argument0</Value>
+          <xy x="5" y="46" />
+          <stroke Stroke="12" />
+        </Item>
+
+
+
+
+
+        <Item Type="TEXT" color="#aaaaaa">
+          <Tag>A</Tag>
+          <xy x="5" y="63" />
+          <stroke Stroke="10" />
+        </Item>
+        <Item Type="TEXT" color="#8080ff">
+          <Tag>argument1</Tag>
+          <xy x="5" y="80" />
+          <stroke Stroke="14" />
+        </Item>
+        <Item Type="TEXT" color="#000000">
+          <Value>argument1</Value>
+          <xy x="5" y="97" />
+          <stroke Stroke="12" />
+        </Item>
+
+
+
+        <Item Type="TEXT" color="#aaaaaa">
+          <Tag>B</Tag>
+          <xy x="5" y="114" />
+          <stroke Stroke="10" />
+        </Item>
+        <Item Type="TEXT" color="#8080ff">
+          <Tag>argument2</Tag>
+          <xy x="5" y="131" />
+          <stroke Stroke="14" />
+        </Item>
+        <Item Type="TEXT" color="#000000">
+          <Value>argument2</Value>
+          <xy x="5" y="148" />
+          <stroke Stroke="12" />
+        </Item>
+      </lists>
+
+      <icon>
+        <Item Type="TEXT" color="#000000">
+          <Value>MUL</Value>
+          <xy x="1" y="13" />
+          <stroke Stroke="8" />
+        </Item>
+      </icon>
+      <code>
+        <Line>
+              JFLSE R0                    5;
+              %LOAD_DATA_TYPE% R2 argument1;
+              %LOAD_DATA_TYPE% R3 argument2;
+              MUL R2  R3 R2;
+              %STORE_DATA_TYPE% R2 argument0; 
+       </Line>
+      </code>
+    </LD_Unit>
+   
+
+
+
+
+
+<LD_Unit Name="DIV" Group="Math" Width="120" Height="153">
+
+      <InParameter>
+        <p>Dest</p>
+        <p>A   </p>
+        <p>B   </p>
+      </InParameter>
+      <lists>
+        <Item Type="RECT" color="#808080" Style="box">
+          <xy x="1" y="0" />
+          <dimension width="117" height="153" />
+          <stroke Stroke="1" />
+          <fill Fill="1" />
+        </Item>
+        <Item Type="RECT" color="#f3f3ff" Style="box">
+          <xy x="2" y="0" />
+          <dimension width="117" height="152" />
+          <stroke Stroke="1" />
+          <fill Fill="1" />
+        </Item>
+        <Item Type="RECT" color="#555599">
+          <xy x="68" y="0" />
+          <dimension width="48" height="15" />
+          <stroke Stroke="1" />
+          <fill Fill="1" />
+        </Item>
+        <Item Type="TEXT" color="#55ffff">
+          <Tag>DIV</Tag>
+          <xy x="80" y="10" />
+          <stroke Stroke="10" />
+        </Item>
+        <Item Type="TEXT" color="#aaaaaa">
+          <Tag>Dest</Tag>
+          <xy x="5" y="12" />
+          <stroke Stroke="10" />
+        </Item>
+        <Item Type="TEXT" color="#8080ff">
+          <Tag>argument0</Tag>
+          <xy x="5" y="29" />
+          <stroke Stroke="14" />
+        </Item>
+        <Item Type="TEXT" color="#000000">
+          <Value>argument0</Value>
+          <xy x="5" y="46" />
+          <stroke Stroke="12" />
+        </Item>
+
+
+
+
+
+        <Item Type="TEXT" color="#aaaaaa">
+          <Tag>A</Tag>
+          <xy x="5" y="63" />
+          <stroke Stroke="10" />
+        </Item>
+        <Item Type="TEXT" color="#8080ff">
+          <Tag>argument1</Tag>
+          <xy x="5" y="80" />
+          <stroke Stroke="14" />
+        </Item>
+        <Item Type="TEXT" color="#000000">
+          <Value>argument1</Value>
+          <xy x="5" y="97" />
+          <stroke Stroke="12" />
+        </Item>
+
+
+
+        <Item Type="TEXT" color="#aaaaaa">
+          <Tag>B</Tag>
+          <xy x="5" y="114" />
+          <stroke Stroke="10" />
+        </Item>
+        <Item Type="TEXT" color="#8080ff">
+          <Tag>argument2</Tag>
+          <xy x="5" y="131" />
+          <stroke Stroke="14" />
+        </Item>
+        <Item Type="TEXT" color="#000000">
+          <Value>argument2</Value>
+          <xy x="5" y="148" />
+          <stroke Stroke="12" />
+        </Item>
+      </lists>
+
+      <icon>
+        <Item Type="TEXT" color="#000000">
+          <Value>DIV</Value>
+          <xy x="1" y="13" />
+          <stroke Stroke="8" />
+        </Item>
+      </icon>
+      <code>
+        <Line>
+              JFLSE R0                    5;
+              %LOAD_DATA_TYPE% R2 argument1;
+              %LOAD_DATA_TYPE% R3 argument2;
+              DIV R2  R3 R2;
+              %STORE_DATA_TYPE% R2 argument0; 
+       </Line>
+      </code>
+    </LD_Unit>
+   
+
+
+
+
+
+<LD_Unit Name="ADDI" Group="Math" Width="120" Height="100">
+
+      <InParameter>
+        <p>Dest</p>
+        <p>Immediate  </p>
+      </InParameter>
+      <lists>
+        <Item Type="RECT" color="#808080" Style="box">
+          <xy x="1" y="0" />
+          <dimension width="117" height="100" />
+          <stroke Stroke="1" />
+          <fill Fill="1" />
+        </Item>
+        <Item Type="RECT" color="#f3f3ff" Style="box">
+          <xy x="2" y="0" />
+          <dimension width="117" height="99" />
+          <stroke Stroke="1" />
+          <fill Fill="1" />
+        </Item>
+        <Item Type="RECT" color="#555599">
+          <xy x="68" y="0" />
+          <dimension width="48" height="15" />
+          <stroke Stroke="1" />
+          <fill Fill="1" />
+        </Item>
+        <Item Type="TEXT" color="#55ffff">
+          <Tag>ADDI</Tag>
+          <xy x="80" y="10" />
+          <stroke Stroke="10" />
+        </Item>
+        <Item Type="TEXT" color="#aaaaaa">
+          <Tag>Dest</Tag>
+          <xy x="5" y="12" />
+          <stroke Stroke="10" />
+        </Item>
+        <Item Type="TEXT" color="#8080ff">
+          <Tag>argument0</Tag>
+          <xy x="5" y="29" />
+          <stroke Stroke="14" />
+        </Item>
+        <Item Type="TEXT" color="#000000">
+          <Value>argument0</Value>
+          <xy x="5" y="46" />
+          <stroke Stroke="12" />
+        </Item>
+
+
+
+
+
+        <Item Type="TEXT" color="#aaaaaa">
+          <Tag>Value</Tag>
+          <xy x="5" y="63" />
+          <stroke Stroke="10" />
+        </Item>
+        <Item Type="TEXT" color="#8080ff">
+          <Tag>argument1</Tag>
+          <xy x="5" y="80" />
+          <stroke Stroke="14" />
+        </Item>
+      </lists>
+      <icon>
+        <Item Type="TEXT" color="#000000">
+          <Tag>ADDI</Tag>
+          <xy x="1" y="13" />
+          <stroke Stroke="8" />
+        </Item>
+      </icon>
+      <code>
+        <Line>
+              JFLSE R0 4;
+              LDRI R2 argument0;
+              ADDI R2 argument1;
+              SDRI R2 argument0; 
+       </Line>
+      </code>
+    </LD_Unit>
+   
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+<LD_Unit Name="SUBI" Group="Math" Width="120" Height="100">
+
+      <InParameter>
+        <p>Dest</p>
+        <p>Immediate  </p>
+      </InParameter>
+      <lists>
+        <Item Type="RECT" color="#808080" Style="box">
+          <xy x="1" y="0" />
+          <dimension width="117" height="100" />
+          <stroke Stroke="1" />
+          <fill Fill="1" />
+        </Item>
+        <Item Type="RECT" color="#f3f3ff" Style="box">
+          <xy x="2" y="0" />
+          <dimension width="117" height="99" />
+          <stroke Stroke="1" />
+          <fill Fill="1" />
+        </Item>
+        <Item Type="RECT" color="#555599">
+          <xy x="68" y="0" />
+          <dimension width="48" height="15" />
+          <stroke Stroke="1" />
+          <fill Fill="1" />
+        </Item>
+        <Item Type="TEXT" color="#55ffff">
+          <Tag>SUBI</Tag>
+          <xy x="80" y="10" />
+          <stroke Stroke="10" />
+        </Item>
+        <Item Type="TEXT" color="#aaaaaa">
+          <Tag>Dest</Tag>
+          <xy x="5" y="12" />
+          <stroke Stroke="10" />
+        </Item>
+        <Item Type="TEXT" color="#8080ff">
+          <Tag>argument0</Tag>
+          <xy x="5" y="29" />
+          <stroke Stroke="14" />
+        </Item>
+        <Item Type="TEXT" color="#000000">
+          <Value>argument0</Value>
+          <xy x="5" y="46" />
+          <stroke Stroke="12" />
+        </Item>
+
+
+
+
+
+        <Item Type="TEXT" color="#aaaaaa">
+          <Tag>Value</Tag>
+          <xy x="5" y="63" />
+          <stroke Stroke="10" />
+        </Item>
+        <Item Type="TEXT" color="#8080ff">
+          <Tag>argument1</Tag>
+          <xy x="5" y="80" />
+          <stroke Stroke="14" />
+        </Item>
+      </lists>
+      <icon>
+        <Item Type="TEXT" color="#000000">
+          <Value>SUBI</Value>
+          <xy x="1" y="13" />
+          <stroke Stroke="8" />
+        </Item>
+      </icon>
+      <code>
+        <Line>
+              JFLSE R0 4;
+              LDRI R2 argument0;
+              SUBI R2 argument1;
+              SDRI R2 argument0;  
+       </Line>
+      </code>
+    </LD_Unit>
+
+
+
+
+
+
+
+<LD_Unit Name="MULI" Group="Math" Width="120" Height="100">
+
+      <InParameter>
+        <p>Dest</p>
+        <p>Immediate  </p>
+      </InParameter>
+      <lists>
+        <Item Type="RECT" color="#808080" Style="box">
+          <xy x="1" y="0" />
+          <dimension width="117" height="100" />
+          <stroke Stroke="1" />
+          <fill Fill="1" />
+        </Item>
+        <Item Type="RECT" color="#f3f3ff" Style="box">
+          <xy x="2" y="0" />
+          <dimension width="117" height="99" />
+          <stroke Stroke="1" />
+          <fill Fill="1" />
+        </Item>
+        <Item Type="RECT" color="#555599">
+          <xy x="68" y="0" />
+          <dimension width="48" height="15" />
+          <stroke Stroke="1" />
+          <fill Fill="1" />
+        </Item>
+        <Item Type="TEXT" color="#55ffff">
+          <Tag>MULI</Tag>
+          <xy x="80" y="10" />
+          <stroke Stroke="10" />
+        </Item>
+        <Item Type="TEXT" color="#aaaaaa">
+          <Tag>Dest</Tag>
+          <xy x="5" y="12" />
+          <stroke Stroke="10" />
+        </Item>
+        <Item Type="TEXT" color="#8080ff">
+          <Tag>argument0</Tag>
+          <xy x="5" y="29" />
+          <stroke Stroke="14" />
+        </Item>
+        <Item Type="TEXT" color="#000000">
+          <Value>argument0</Value>
+          <xy x="5" y="46" />
+          <stroke Stroke="12" />
+        </Item>
+
+
+
+
+
+        <Item Type="TEXT" color="#aaaaaa">
+          <Tag>Value</Tag>
+          <xy x="5" y="63" />
+          <stroke Stroke="10" />
+        </Item>
+        <Item Type="TEXT" color="#8080ff">
+          <Tag>argument1</Tag>
+          <xy x="5" y="80" />
+          <stroke Stroke="14" />
+        </Item>
+      </lists>
+      <icon>
+        <Item Type="TEXT" color="#000000">
+          <Value>MULI</Value>
+          <xy x="1" y="13" />
+          <stroke Stroke="8" />
+        </Item>
+      </icon>
+      <code>
+        <Line>
+              JFLSE R0 4;
+              LDRI R2 argument0;
+              MULI R2 argument1;
+              SDRI R2 argument0;  
+       </Line>
+      </code>
+    </LD_Unit>
+
+
+
+
+
+<LD_Unit Name="DIVI" Group="Math" Width="120" Height="100">
+
+      <InParameter>
+        <p>Dest</p>
+        <p>Immediate  </p>
+      </InParameter>
+      <lists>
+        <Item Type="RECT" color="#808080" Style="box">
+          <xy x="1" y="0" />
+          <dimension width="117" height="100" />
+          <stroke Stroke="1" />
+          <fill Fill="1" />
+        </Item>
+        <Item Type="RECT" color="#f3f3ff" Style="box">
+          <xy x="2" y="0" />
+          <dimension width="117" height="99" />
+          <stroke Stroke="1" />
+          <fill Fill="1" />
+        </Item>
+        <Item Type="RECT" color="#555599">
+          <xy x="68" y="0" />
+          <dimension width="48" height="15" />
+          <stroke Stroke="1" />
+          <fill Fill="1" />
+        </Item>
+        <Item Type="TEXT" color="#55ffff">
+          <Tag>DIVI</Tag>
+          <xy x="80" y="10" />
+          <stroke Stroke="10" />
+        </Item>
+        <Item Type="TEXT" color="#aaaaaa">
+          <Tag>Dest</Tag>
+          <xy x="5" y="12" />
+          <stroke Stroke="10" />
+        </Item>
+        <Item Type="TEXT" color="#8080ff">
+          <Tag>argument0</Tag>
+          <xy x="5" y="29" />
+          <stroke Stroke="14" />
+        </Item>
+        <Item Type="TEXT" color="#000000">
+          <Value>argument0</Value>
+          <xy x="5" y="46" />
+          <stroke Stroke="12" />
+        </Item>
+
+
+
+
+
+        <Item Type="TEXT" color="#aaaaaa">
+          <Tag>Value</Tag>
+          <xy x="5" y="63" />
+          <stroke Stroke="10" />
+        </Item>
+        <Item Type="TEXT" color="#8080ff">
+          <Tag>argument1</Tag>
+          <xy x="5" y="80" />
+          <stroke Stroke="14" />
+        </Item>
+      </lists>
+      <icon>
+        <Item Type="TEXT" color="#000000">
+          <Value>DIVI</Value>
+          <xy x="1" y="13" />
+          <stroke Stroke="8" />
+        </Item>
+      </icon>
+      <code>
+        <Line>
+              JFLSE R0 4;
+              LDRI R2 argument0;
+              DIVI R2 argument1;
+              SDRI R2 argument0;  
+       </Line>
+      </code>
+    </LD_Unit>
+
+
+
+<LD_Unit Name="LABEL" Group="JMP" Width="120" Height="40">
+
+      <InParameter>
+        <p>Label</p>
+      </InParameter>
+      <lists>
+        <Item Type="RECT" color="#000000" Style="box">
+          <xy x="1" y="2" />
+          <dimension width="117" height="40" />
+          <stroke Stroke="1" />
+          <fill Fill="1" />
+        </Item>
+        <Item Type="RECT" color="#8d8d8d" Style="box">
+          <xy x="2" y="2" />
+          <dimension width="117" height="39" />
+          <stroke Stroke="1" />
+          <fill Fill="1" />
+        </Item>
+        <Item Type="RECT" color="#ffffff">
+          <xy x="68" y="3" />
+          <dimension width="48" height="15" />
+          <stroke Stroke="1" />
+          <fill Fill="1" />
+        </Item>
+        <Item Type="TEXT" color="#5c5c5c">
+          <Tag>LABEL</Tag>
+          <xy x="72" y="14" />
+          <stroke Stroke="10" />
+        </Item>
+        <Item Type="TEXT" color="#ffffff">
+          <Tag>argument0</Tag>
+          <xy x="5" y="30" />
+          <stroke Stroke="10" />
+        </Item>
+
+      </lists>
+      <icon>
+        <Item Type="TEXT" color="#000000">
+          <Value>LBL</Value>
+          <xy x="1" y="13" />
+          <stroke Stroke="8" />
+        </Item>
+      </icon>
+      <code>
+        <Line>
+              argument0:
+       </Line>
+      </code>
+    </LD_Unit>
+
+
+<LD_Unit Name="JMPI" Group="JMP" Width="120" Height="40">
+
+      <InParameter>
+        <p>Label</p>
+      </InParameter>
+      <lists>
+        <Item Type="RECT" color="#000000" Style="box">
+          <xy x="1" y="2" />
+          <dimension width="117" height="40" />
+          <stroke Stroke="1" />
+          <fill Fill="1" />
+        </Item>
+        <Item Type="RECT" color="#8d8d8d" Style="box">
+          <xy x="2" y="2" />
+          <dimension width="117" height="39" />
+          <stroke Stroke="1" />
+          <fill Fill="1" />
+        </Item>
+        <Item Type="RECT" color="#ffffff">
+          <xy x="68" y="3" />
+          <dimension width="48" height="15" />
+          <stroke Stroke="1" />
+          <fill Fill="1" />
+        </Item>
+        <Item Type="TEXT" color="#5c5c5c">
+          <Tag>JMPI</Tag>
+          <xy x="72" y="14" />
+          <stroke Stroke="10" />
+        </Item>
+        <Item Type="TEXT" color="#ffffff">
+          <Tag>argument0</Tag>
+          <xy x="5" y="30" />
+          <stroke Stroke="10" />
+        </Item>
+
+      </lists>
+      <icon>
+        <Item Type="TEXT" color="#000000">
+          <Value>JMPI</Value>
+          <xy x="1" y="13" />
+          <stroke Stroke="8" />
+        </Item>
+      </icon>
+      <code>
+        <Line>
+               JFLSE R0 2;
+               JMPI argument0;
+       </Line>
+      </code>
+    </LD_Unit>
+
+
+
+
+
+
+
+
+<LD_Unit Name="GEQ" Group="Compare" Width="114" Height="56">
+  <InParameter>
+    <p>Data A</p>
+    <p>Data B</p>
+  </InParameter>
+  <lists>
+    <Item Style="box" Type="RECT" color="#000000">
+      <Value/>
+      <xy x="0" y="0"/>
+      <dimension width="112" height="56"/>
+      <stroke Stroke="1"/>
+      <fill Fill="1"/>
+    </Item>
+    <Item Style="box" Type="RECT" color="#9698ff">
+      <Value/>
+      <xy x="2" y="0"/>
+      <dimension width="112" height="55"/>
+      <stroke Stroke="1"/>
+      <fill Fill="1"/>
+    </Item>
+    <Item Type="TEXT" color="#ffffff">
+      <Tag>argument0</Tag>
+      <xy x="6" y="15"/>
+      <stroke Stroke="14"/>
+    </Item>
+    <Item Type="CIRCLE" color="#000000">
+      <Value/>
+      <xy x="23" y="18"/>
+      <dimension width="22" height="22"/>
+      <stroke Stroke="1"/>
+      <fill Fill="1"/>
+    </Item>
+    <Item Type="TEXT" color="#ffffff">
+      <Tag>&gt;=</Tag>
+      <xy x="27" y="34"/>
+      <stroke Stroke="14"/>
+    </Item>
+    <Item Type="TEXT" color="#ffffff">
+      <Tag>argument1</Tag>
+      <xy x="6" y="50"/>
+      <stroke Stroke="14"/>
+    </Item>
+  </lists>
+  <icon>
+    <Item Type="TEXT" color="#000000">
+      <Value>GEQ</Value>
+      <xy x="1" y="13"/>
+      <stroke Stroke="8"/>
+    </Item>
+  </icon>
+  <code>
+    <Line>
+    JFLSE R0        6;
+    %LOAD_DATA_TYPE% R1 argument0;
+    %LOAD_DATA_TYPE% R2 argument1;
+    MOVI R0         1;
+    JGEQ R1 R2      2;
+    MOVI R0         0;
+    </Line>
+  </code>
+</LD_Unit>
+
+
+
+<LD_Unit Name="GQI" Group="Compare" Width="114" Height="56">
+  <InParameter>
+    <p>Data A</p>
+    <p>Const</p>
+  </InParameter>
+  <lists>
+    <Item Style="box" Type="RECT" color="#000000">
+      <Value/>
+      <xy x="0" y="0"/>
+      <dimension width="112" height="56"/>
+      <stroke Stroke="1"/>
+      <fill Fill="1"/>
+    </Item>
+    <Item Style="box" Type="RECT" color="#9698ff">
+      <Value/>
+      <xy x="2" y="0"/>
+      <dimension width="112" height="55"/>
+      <stroke Stroke="1"/>
+      <fill Fill="1"/>
+    </Item>
+    <Item Type="TEXT" color="#ffffff">
+      <Tag>argument0</Tag>
+      <xy x="6" y="15"/>
+      <stroke Stroke="14"/>
+    </Item>
+    <Item Type="CIRCLE" color="#000000">
+      <Value/>
+      <xy x="23" y="18"/>
+      <dimension width="22" height="22"/>
+      <stroke Stroke="1"/>
+      <fill Fill="1"/>
+    </Item>
+    <Item Type="TEXT" color="#ffffff">
+      <Tag>&gt;=</Tag>
+      <xy x="27" y="34"/>
+      <stroke Stroke="14"/>
+    </Item>
+    <Item Type="TEXT" color="#ffffff">
+      <Tag>argument1</Tag>
+      <xy x="6" y="50"/>
+      <stroke Stroke="14"/>
+    </Item>
+  </lists>
+  <icon>
+    <Item Type="TEXT" color="#000000">
+      <Value>GQI</Value>
+      <xy x="1" y="13"/>
+      <stroke Stroke="8"/>
+    </Item>
+  </icon>
+  <code>
+    <Line>
+    JFLSE R0                   6;
+    %LOAD_DATA_TYPE% R1  argument0;
+    MOVI R2            argument1;
+    MOVI R0                    1;
+    JGEQ R1 R2                 2;
+    MOVI R0                    0;
+    </Line>
+  </code>
+</LD_Unit>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+<LD_Unit Name="LEQ" Group="Compare" Width="114" Height="56">
+  <InParameter>
+    <p>Data A</p>
+    <p>Data B</p>
+  </InParameter>
+  <lists>
+    <Item Style="box" Type="RECT" color="#000000">
+      <Value/>
+      <xy x="0" y="0"/>
+      <dimension width="112" height="56"/>
+      <stroke Stroke="1"/>
+      <fill Fill="1"/>
+    </Item>
+    <Item Style="box" Type="RECT" color="#9698ff">
+      <Value/>
+      <xy x="2" y="0"/>
+      <dimension width="112" height="55"/>
+      <stroke Stroke="1"/>
+      <fill Fill="1"/>
+    </Item>
+    <Item Type="TEXT" color="#ffffff">
+      <Tag>argument0</Tag>
+      <xy x="6" y="15"/>
+      <stroke Stroke="14"/>
+    </Item>
+    <Item Type="CIRCLE" color="#000000">
+      <Value/>
+      <xy x="23" y="18"/>
+      <dimension width="22" height="22"/>
+      <stroke Stroke="1"/>
+      <fill Fill="1"/>
+    </Item>
+    <Item Type="TEXT" color="#ffffff">
+       <Tag>&lt;=</Tag>
+      <xy x="27" y="34"/>
+      <stroke Stroke="14"/>
+    </Item>
+    <Item Type="TEXT" color="#ffffff">
+      <Tag>argument1</Tag>
+      <xy x="6" y="50"/>
+      <stroke Stroke="14"/>
+    </Item>
+  </lists>
+  <icon>
+    <Item Type="TEXT" color="#000000">
+      <Value>LEQ</Value>
+      <xy x="1" y="13"/>
+      <stroke Stroke="8"/>
+    </Item>
+  </icon>
+  <code>
+    <Line>
+    JFLSE R0        6;
+    %LOAD_DATA_TYPE% R1 argument0;
+    %LOAD_DATA_TYPE% R2 argument1;
+    MOVI R0         1;
+    JLEQ R1 R2      2;
+    MOVI R0         0;
+    </Line>
+  </code>
+</LD_Unit>
+
+
+
+
+
+
+
+<LD_Unit Name="LQI" Group="Compare" Width="114" Height="56">
+  <InParameter>
+    <p>Data A</p>
+    <p>Const</p>
+  </InParameter>
+  <lists>
+    <Item Style="box" Type="RECT" color="#000000">
+      <Value/>
+      <xy x="0" y="0"/>
+      <dimension width="112" height="56"/>
+      <stroke Stroke="1"/>
+      <fill Fill="1"/>
+    </Item>
+    <Item Style="box" Type="RECT" color="#9698ff">
+      <Value/>
+      <xy x="2" y="0"/>
+      <dimension width="112" height="55"/>
+      <stroke Stroke="1"/>
+      <fill Fill="1"/>
+    </Item>
+    <Item Type="TEXT" color="#ffffff">
+      <Tag>argument0</Tag>
+      <xy x="6" y="15"/>
+      <stroke Stroke="14"/>
+    </Item>
+    <Item Type="CIRCLE" color="#000000">
+      <Value/>
+      <xy x="23" y="18"/>
+      <dimension width="22" height="22"/>
+      <stroke Stroke="1"/>
+      <fill Fill="1"/>
+    </Item>
+    <Item Type="TEXT" color="#ffffff">
+      <Tag>&lt;=</Tag>
+      <xy x="27" y="34"/>
+      <stroke Stroke="14"/>
+    </Item>
+    <Item Type="TEXT" color="#ffffff">
+      <Tag>argument1</Tag>
+      <xy x="46" y="50"/>
+      <stroke Stroke="14"/>
+    </Item>
+    <Item Type="TEXT" color="#ffff00">
+      <Tag>const:</Tag>
+      <xy x="6" y="50"/>
+      <stroke Stroke="14"/>
+    </Item>
+  </lists>
+
+  <icon>
+    <Item Type="TEXT" color="#000000">
+      <Value>LQI</Value>
+      <xy x="1" y="13"/>
+      <stroke Stroke="8"/>
+    </Item>
+  </icon>
+  <code>
+    <Line>
+    JFLSE R0                  6;
+    %LOAD_DATA_TYPE% R1 argument0;
+    MOVI           R2 argument1;
+    MOVI R0                   1;
+    JLEQ R1 R2                2;
+    MOVI R0                   0;
+    </Line>
+  </code>
+</LD_Unit>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+<LD_Unit Name="LIM" Group="Compare" Width="130" Height="56" >
+  <InParameter>
+    <p>Source</p>
+    <p>const.Greate</p>
+    <p>const.Less</p>
+  </InParameter>
+  <lists>
+    <Item Style="box" Type="RECT" color="#000000">
+      <Value/>
+      <xy x="0" y="0"/>
+      <dimension width="130" height="56"/>
+      <stroke Stroke="1"/>
+      <fill Fill="1"/>
+    </Item>
+    <Item Style="box" Type="RECT" color="#9698ff">
+      <Value/>
+      <xy x="2" y="0"/>
+      <dimension width="130" height="55"/>
+      <stroke Stroke="1"/>
+      <fill Fill="1"/>
+    </Item>
+    <Item Type="TEXT" color="#ffffff">
+      <Tag>argument0</Tag>
+      <xy x="6" y="15"/>
+      <stroke Stroke="14"/>
+    </Item>
+    <Item Type="RECT" color="#ffffff">
+      <Value/>
+      <xy x="37" y="21"/>
+      <dimension width="58" height="17"/>
+      <stroke Stroke="1"/>
+      <fill Fill="1"/>
+    </Item>
+    <Item Type="TEXT" color="#666666">
+      <Tag>A &gt; &lt; B</Tag>
+      <xy x="42" y="34"/>
+      <stroke Stroke="14"/>
+    </Item>
+    <Item Type="TEXT" color="#ffffff">
+      <Value>argument1</Value>
+      <xy x="6" y="50"/>
+      <stroke Stroke="14"/>
+    </Item>
+    <Item Type="TEXT" color="#ffffff">
+      <Value>argument2</Value>
+      <xy x="81" y="50"/>
+      <stroke Stroke="14"/>
+    </Item>
+  </lists>
+  <icon>
+    <Item Type="TEXT" color="#000000">
+      <Value>LIM</Value>
+      <xy x="1" y="13"/>
+      <stroke Stroke="8"/>
+    </Item>
+  </icon>
+  <code>
+    <Line>
+    JFLSE R0        8;
+    MOVI R0         0;
+    %LOAD_DATA_TYPE% R1 argument0;
+    MOVI R2 argument1;
+    JLEQ R1 R2      4;
+    MOVI R2 argument2;
+    JGEQ R1 R2      2;
+    MOVI R0         1;
+    </Line>
+  </code>
+</LD_Unit>
+
+
+
+
+
+
+
+
+
+
+
+<LD_Unit Name="OLM" Group="Compare" Width="130" Height="56">
+  <InParameter>
+    <p>Source</p>
+    <p>Greate</p>
+    <p>Less</p>
+  </InParameter>
+  <lists>
+    <Item Style="box" Type="RECT" color="#000000">
+      <Value/>
+      <xy x="0" y="0"/>
+      <dimension width="130" height="56"/>
+      <stroke Stroke="1"/>
+      <fill Fill="1"/>
+    </Item>
+    <Item Style="box" Type="RECT" color="#9698ff">
+      <Value/>
+      <xy x="2" y="0"/>
+      <dimension width="130" height="55"/>
+      <stroke Stroke="1"/>
+      <fill Fill="1"/>
+    </Item>
+    <Item Type="TEXT" color="#ffffff">
+      <Tag>argument0</Tag>
+      <xy x="6" y="15"/>
+      <stroke Stroke="14"/>
+    </Item>
+    <Item Type="RECT" color="#ffffff">
+      <Value/>
+      <xy x="37" y="21"/>
+      <dimension width="58" height="17"/>
+      <stroke Stroke="1"/>
+      <fill Fill="1"/>
+    </Item>
+    <Item Type="TEXT" color="#666666">
+      <Tag>A &lt; &gt; B</Tag>
+      <xy x="42" y="34"/>
+      <stroke Stroke="14"/>
+    </Item>
+    <Item Type="TEXT" color="#ffffff">
+      <Value>argument1</Value>
+      <xy x="6" y="50"/>
+      <stroke Stroke="14"/>
+    </Item>
+    <Item Type="TEXT" color="#ffffff">
+      <Value>argument2</Value>
+      <xy x="81" y="50"/>
+      <stroke Stroke="14"/>
+    </Item>
+  </lists>
+  <icon>
+    <Item Type="TEXT" color="#000000">
+      <Value>OLM</Value>
+      <xy x="1" y="13"/>
+      <stroke Stroke="8"/>
+    </Item>
+  </icon>
+  <code>
+    <Line>
+    JFLSE R0        8;
+    MOVI R0         1;
+    %LOAD_DATA_TYPE% R1 argument0;
+    MOVI R2 argument1;
+    JLEQ R1 R2      4;
+    MOVI R2 argument2;
+    JGEQ R1 R2      2;
+    MOVI R0         0;
+    </Line>
+  </code>
+</LD_Unit>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+<LD_Unit Name="EQ" Group="Compare" Width="114" Height="56">
+  <InParameter>
+    <p>Data A</p>
+    <p>Data B</p>
+  </InParameter>
+  <lists>
+    <Item Style="box" Type="RECT" color="#000000">
+      <Value/>
+      <xy x="0" y="0"/>
+      <dimension width="112" height="56"/>
+      <stroke Stroke="1"/>
+      <fill Fill="1"/>
+    </Item>
+    <Item Style="box" Type="RECT" color="#9698ff">
+      <Value/>
+      <xy x="2" y="0"/>
+      <dimension width="112" height="55"/>
+      <stroke Stroke="1"/>
+      <fill Fill="1"/>
+    </Item>
+    <Item Type="TEXT" color="#ffffff">
+      <Tag>argument0</Tag>
+      <xy x="6" y="15"/>
+      <stroke Stroke="14"/>
+    </Item>
+    <Item Type="CIRCLE" color="#ffffff">
+      <Value/>
+      <xy x="23" y="18"/>
+      <dimension width="22" height="22"/>
+      <stroke Stroke="1"/>
+      <fill Fill="1"/>
+    </Item>
+    <Item Type="TEXT" color="#666666">
+      <Tag>=</Tag>
+      <xy x="30" y="34"/>
+      <stroke Stroke="14"/>
+    </Item>
+
+    <Item Type="TEXT" color="#ffffff">
+      <Tag>argument1</Tag>
+      <xy x="6" y="50"/>
+      <stroke Stroke="14"/>
+    </Item>
+  </lists>
+  <icon>
+    <Item Type="TEXT" color="#000000">
+      <Value>EQ</Value>
+      <xy x="3" y="13"/>
+      <stroke Stroke="8"/>
+    </Item>
+  </icon>
+  <code>
+    <Line>
+    JFLSE R0         6;
+    MOVI  R0         0;
+    %LOAD_DATA_TYPE%  R1 argument0;
+    %LOAD_DATA_TYPE%  R2 argument1;
+    JNEQL  R1 R2      2;
+    MOVI  R0         1;
+    </Line>
+  </code>
+</LD_Unit>
+
+
+
+
+
+
+
+
+
+
+
+    <LD_Unit Name="CTD" Group="Counters" Width="85" Height="100" Call="CTD">
+      <types>
+    CTD typedef
+    {
+      LD:      byte;
+      PV:      dword;
+      Q:       byte;
+      CV:      dword;
+      trig:    byte;
+    }
+      </types>
+      <InParameter>
+        <p>Object:</p>
+        <p>PT:</p>
+      </InParameter>
+      <lists>
+        <Item Type="RECT" color="#808080" Style="box"><xy x="0" y="0"/><dimension width="85" height="100"/><stroke Stroke="1"/><fill Fill="1"/></Item>
+        <Item Type="RECT" color="#f3f3f3" Style="box"><xy x="1" y="1"/><dimension width="83" height="98"/><stroke Stroke="1"/><fill Fill="1"/></Item>
+        <Item Type="RECT" color="#555555" Style="box"><xy x="1" y="1"/><dimension width="83" height="15"/><stroke Stroke="1"/><fill Fill="1"/></Item>
+        <Item Type="TEXT" color="#ffffff"><Tag>CTD</Tag><xy x="6" y="12"/><stroke Stroke="11"/></Item>
+        <Item Type="TEXT" color="#8080ff"><Tag>this</Tag><xy x="5" y="31"/><stroke Stroke="14"/></Item>
+        <Item Type="TEXT" color="#6060dd"><Tag>Q</Tag><xy x="61" y="31"/><stroke Stroke="11"/></Item>
+        <Item Type="TEXT" color="#6060dd"><Tag>PV:</Tag><xy x="5" y="47"/><stroke Stroke="11"/></Item>
+        <Item Type="TEXT" color="#606060"><Value>this.PV</Value><xy x="35" y="47"/><stroke Stroke="11"/></Item>
+        <Item Type="TEXT" color="#6060dd"><Tag>CV:</Tag><xy x="5" y="62"/><stroke Stroke="11"/></Item>
+        <Item Type="TEXT" color="#606060"><Value>this.CV</Value><xy x="35" y="62"/><stroke Stroke="11"/></Item>
+        <Item Type="TEXT" color="#6060dd"><Tag>LD:</Tag><xy x="5" y="77"/><stroke Stroke="11"/></Item>
+        <Item Type="TEXT" color="#606060"><Value>this.LD</Value><xy x="35" y="77"/><stroke Stroke="11"/></Item>
+      </lists>
+      <icon>
+        <Item Type="TEXT" color="#000000"><Tag>CTD</Tag><xy x="1" y="13"/><stroke Stroke="8"/></Item>
+      </icon>
+      <code>
+        <Line>
+        MOVI R1 argument1;
+        SDRI R1 this.PV;
+        LDBI R1 this.LD;
+        JFLSE R1 7;
+        LDRI R2 this.PV;
+        SDRI R2 this.CV;
+        SDBI R0 this.trig;
+        MOVI R2 0;
+        SDBI R2 this.LD;
+        JMPI 11;
+        MOV R1 R0;
+        LDBI R2 this.trig;
+        RBIT R2 0;
+        AND R2 R2 R1;
+        SDBI R1 this.trig;
+        JFLSE R2 5;
+        LDRI R3 this.CV;
+        JFLSE R3 3;
+        SUBI R3 1;
+        SDRI R3 this.CV;
+        LDRI R3 this.CV;
+        MOVI R5 1;
+        JFLSE R3 2;
+        MOVI R5 0;
+        SDBI R5 this.Q;
+        MOV R0 R5;
+        </Line>
+      </code>
+    </LD_Unit>
+    <LD_Unit Name="CTUD" Group="Counters" Width="100" Height="130" Call="CTUD">
+      <types>
+    CTUD typedef
+    {
+      CD:      byte;
+      R:       byte;
+      LD:      byte;
+      PV:      dword;
+      QU:      byte;
+      QD:      byte;
+      CV:      dword;
+      trigU:   byte;
+      trigD:   byte;
+    }
+      </types>
+      <InParameter>
+        <p>Object:</p>
+        <p>PT:</p>
+      </InParameter>
+      <lists>
+        <Item Type="RECT" color="#808080" Style="box"><xy x="0" y="0"/><dimension width="100" height="130"/><stroke Stroke="1"/><fill Fill="1"/></Item>
+        <Item Type="RECT" color="#f3f3f3" Style="box"><xy x="1" y="1"/><dimension width="98" height="128"/><stroke Stroke="1"/><fill Fill="1"/></Item>
+        <Item Type="RECT" color="#555555" Style="box"><xy x="1" y="1"/><dimension width="98" height="15"/><stroke Stroke="1"/><fill Fill="1"/></Item>
+        <Item Type="TEXT" color="#ffffff"><Tag>CTUD</Tag><xy x="6" y="12"/><stroke Stroke="11"/></Item>
+        <Item Type="TEXT" color="#8080ff"><Tag>this</Tag><xy x="5" y="31"/><stroke Stroke="14"/></Item>
+        <Item Type="TEXT" color="#6060dd"><Tag>QU</Tag><xy x="76" y="31"/><stroke Stroke="11"/></Item>
+        <Item Type="TEXT" color="#6060dd"><Tag>PV:</Tag><xy x="5" y="47"/><stroke Stroke="11"/></Item>
+        <Item Type="TEXT" color="#606060"><Value>this.PV</Value><xy x="35" y="47"/><stroke Stroke="11"/></Item>
+        <Item Type="TEXT" color="#6060dd"><Tag>CV:</Tag><xy x="5" y="62"/><stroke Stroke="11"/></Item>
+        <Item Type="TEXT" color="#606060"><Value>this.CV</Value><xy x="35" y="62"/><stroke Stroke="11"/></Item>
+        <Item Type="TEXT" color="#6060dd"><Tag>CD:</Tag><xy x="5" y="77"/><stroke Stroke="11"/></Item>
+        <Item Type="TEXT" color="#606060"><Value>this.CD</Value><xy x="35" y="77"/><stroke Stroke="11"/></Item>
+        <Item Type="TEXT" color="#6060dd"><Tag>R:</Tag><xy x="5" y="92"/><stroke Stroke="11"/></Item>
+        <Item Type="TEXT" color="#606060"><Value>this.R</Value><xy x="35" y="92"/><stroke Stroke="11"/></Item>
+        <Item Type="TEXT" color="#6060dd"><Tag>LD:</Tag><xy x="5" y="107"/><stroke Stroke="11"/></Item>
+        <Item Type="TEXT" color="#606060"><Value>this.LD</Value><xy x="35" y="107"/><stroke Stroke="11"/></Item>
+        <Item Type="TEXT" color="#6060dd"><Tag>QD:</Tag><xy x="5" y="122"/><stroke Stroke="11"/></Item>
+        <Item Type="TEXT" color="#606060"><Value>this.QD</Value><xy x="35" y="122"/><stroke Stroke="11"/></Item>
+      </lists>
+      <icon>
+        <Item Type="TEXT" color="#000000"><Tag>CTUD</Tag><xy x="1" y="13"/><stroke Stroke="8"/></Item>
+      </icon>
+      <code>
+        <Line>
+        MOVI R1 argument1;
+        SDRI R1 this.PV;
+        MOV R1 R0;
+        LDBI R2 this.trigU;
+        RBIT R2 0;
+        AND R2 R2 R1;
+        SDBI R1 this.trigU;
+        LDBI R1 this.CD;
+        LDBI R3 this.trigD;
+        RBIT R3 0;
+        AND R3 R3 R1;
+        SDBI R1 this.trigD;
+        LDRI R4 this.CV;
+        JFLSE R2 2;
+        ADDI R4 1;
+        JFLSE R3 3;
+        JFLSE R4 2;
+        SUBI R4 1;
+        LDBI R1 this.LD;
+        JFLSE R1 4;
+        LDRI R4 this.PV;
+        MOVI R1 0;
+        SDBI R1 this.LD;
+        LDBI R1 this.R;
+        JFLSE R1 4;
+        MOVI R4 0;
+        MOVI R1 0;
+        SDBI R1 this.R;
+        SDRI R4 this.CV;
+        LDRI R3 this.PV;
+        MOVI R5 1;
+        JGEQ R4 R3 2;
+        MOVI R5 0;
+        SDBI R5 this.QU;
+        MOVI R6 1;
+        JFLSE R4 2;
+        MOVI R6 0;
+        SDBI R6 this.QD;
+        MOV R0 R5;
+        </Line>
+      </code>
+    </LD_Unit>
+    <LD_Unit Name="VIEW" Group="View" Width="120" Height="56">
+      <InParameter>
+        <p>Variable:</p>
+      </InParameter>
+      <lists>
+        <Item Type="RECT" color="#808080" Style="box"><xy x="0" y="0"/><dimension width="120" height="56"/><stroke Stroke="1"/><fill Fill="1"/></Item>
+        <Item Type="RECT" color="#f3f3f3" Style="box"><xy x="1" y="1"/><dimension width="118" height="54"/><stroke Stroke="1"/><fill Fill="1"/></Item>
+        <Item Type="RECT" color="#336699" Style="box"><xy x="1" y="1"/><dimension width="118" height="15"/><stroke Stroke="1"/><fill Fill="1"/></Item>
+        <Item Type="TEXT" color="#ffffff"><Tag>VIEW</Tag><xy x="6" y="12"/><stroke Stroke="11"/></Item>
+        <Item Type="TEXT" color="#333399"><Tag>argument0</Tag><xy x="5" y="31"/><stroke Stroke="12"/></Item>
+        <Item Type="TEXT" color="#000000"><Value>argument0</Value><xy x="5" y="48"/><stroke Stroke="14"/></Item>
+      </lists>
+      <icon>
+        <Item Type="TEXT" color="#000000"><Tag>VIEW</Tag><xy x="1" y="13"/><stroke Stroke="8"/></Item>
+      </icon>
+      <code />
+    </LD_Unit>
+    <LD_Unit Name="VIEW4" Group="View" Width="120" Height="134">
+      <InParameter>
+        <p>Variable 1:</p>
+        <p>Variable 2:</p>
+        <p>Variable 3:</p>
+        <p>Variable 4:</p>
+      </InParameter>
+      <lists>
+        <Item Type="RECT" color="#808080" Style="box"><xy x="0" y="0"/><dimension width="120" height="134"/><stroke Stroke="1"/><fill Fill="1"/></Item>
+        <Item Type="RECT" color="#f3f3f3" Style="box"><xy x="1" y="1"/><dimension width="118" height="132"/><stroke Stroke="1"/><fill Fill="1"/></Item>
+        <Item Type="RECT" color="#336699" Style="box"><xy x="1" y="1"/><dimension width="118" height="15"/><stroke Stroke="1"/><fill Fill="1"/></Item>
+        <Item Type="TEXT" color="#ffffff"><Tag>VIEW4</Tag><xy x="6" y="12"/><stroke Stroke="11"/></Item>
+        <Item Type="TEXT" color="#333399"><Tag>argument0</Tag><xy x="5" y="29"/><stroke Stroke="10"/></Item>
+        <Item Type="TEXT" color="#000000"><Value>argument0</Value><xy x="5" y="42"/><stroke Stroke="12"/></Item>
+        <Item Type="TEXT" color="#333399"><Tag>argument1</Tag><xy x="5" y="58"/><stroke Stroke="10"/></Item>
+        <Item Type="TEXT" color="#000000"><Value>argument1</Value><xy x="5" y="71"/><stroke Stroke="12"/></Item>
+        <Item Type="TEXT" color="#333399"><Tag>argument2</Tag><xy x="5" y="87"/><stroke Stroke="10"/></Item>
+        <Item Type="TEXT" color="#000000"><Value>argument2</Value><xy x="5" y="100"/><stroke Stroke="12"/></Item>
+        <Item Type="TEXT" color="#333399"><Tag>argument3</Tag><xy x="5" y="116"/><stroke Stroke="10"/></Item>
+        <Item Type="TEXT" color="#000000"><Value>argument3</Value><xy x="5" y="129"/><stroke Stroke="12"/></Item>
+      </lists>
+      <icon>
+        <Item Type="TEXT" color="#000000"><Tag>VW4</Tag><xy x="1" y="13"/><stroke Stroke="8"/></Item>
+      </icon>
+      <code />
+    </LD_Unit>
+    <LD_Unit Name="LAMP" Group="View" Width="70" Height="70">
+      <InParameter>
+        <p>Variable:</p>
+      </InParameter>
+      <lists>
+        <Item Type="RECT" color="#808080" Style="box"><xy x="0" y="0"/><dimension width="70" height="70"/><stroke Stroke="1"/><fill Fill="1"/></Item>
+        <Item Type="RECT" color="#f3f3f3" Style="box"><xy x="1" y="1"/><dimension width="68" height="68"/><stroke Stroke="1"/><fill Fill="1"/></Item>
+        <Item Type="RECT" color="#336699" Style="box"><xy x="1" y="1"/><dimension width="68" height="15"/><stroke Stroke="1"/><fill Fill="1"/></Item>
+        <Item Type="TEXT" color="#ffffff"><Tag>LAMP</Tag><xy x="6" y="12"/><stroke Stroke="11"/></Item>
+        <Item Type="TEXT" color="#333399"><Tag>this</Tag><xy x="5" y="29"/><stroke Stroke="11"/></Item>
+        <Item Type="CIRCLE" color="#808080" Style="onoff:#33cc33"><Value>this</Value><xy x="22" y="36"/><dimension width="26" height="26"/><stroke Stroke="1"/><fill Fill="1"/></Item>
+      </lists>
+      <icon>
+        <Item Type="TEXT" color="#000000"><Tag>LAMP</Tag><xy x="1" y="13"/><stroke Stroke="8"/></Item>
+      </icon>
+      <code />
+    </LD_Unit>
+ </LD>
+</Model>

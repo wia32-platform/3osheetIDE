@@ -1,0 +1,482 @@
+<?xml version='1.0' encoding='utf-8'?>
+<OS Id="os.scan" Name="Scan" Date="16.12.2026" Version="1">
+<Description>Linear scan: read the inputs, run the tasks one after another, write the outputs, repeat. No multitasking, with checks.</Description>
+<!--
+  OS parameters (InParameter): see Hybrid.xml. Project Settings shows a field for each of them when this OS is chosen, the entered
+  values replace argument0, argument1, ... in the OS text (the index is the position in the list below).
+  argument0 SCAN_PERIOD_MS   argument1 SCAN_WDG_MSEC   argument2 STOP_ON_OVERRUN   argument3 CHECK_STACK
+-->
+<InParameter>
+  <p Name="SCAN_PERIOD_MS" Type="int" Default="0" Min="0" Max="1000" Unit="ms"
+     Hint="Period of the scan, the cycle time. A scan that is shorter waits, so every scan starts SCAN_PERIOD_MS after the previous one. 0 = no waiting, a new scan starts at once.">Scan period (cycle time):</p>
+  <p Name="SCAN_WDG_MSEC" Type="int" Default="100" Min="0" Max="32000" Unit="ms"
+     Hint="Watchdog of the scan: when the tasks of one scan take longer than this (a program that hangs, an endless loop), the system stops with a fault and the outputs go to the safe state. 0 = no watchdog.">Scan watchdog:</p>
+  <p Name="STOP_ON_OVERRUN" Type="bool" Default="0"
+     Hint="Stop the system with a fault when a scan takes longer than SCAN_PERIOD_MS. Off: the overrun is only counted in sched.Overrun. It has no effect when the period is 0.">Stop when the scan period is exceeded</p>
+  <p Name="CHECK_STACK" Type="bool" Default="1"
+     Hint="At the end of every scan check that the stack is back where it was at the start of the scan (a task that leaves something on the stack is a bug). A violation stops the system with a fault.">Check the stack balance after every scan</p>
+</InParameter>
+<!--
+  OS: linear scan, like a classic PLC. There is one thread and no scheduler:
+
+      Scan_IN  -> ReadPorts (the inputs go to the image system.emodule_...)
+               -> task 1 -> task 2 -> ... -> task n      (the order of the Task blocks in the program)
+      Scan_OU  -> WritePorts (the image of the outputs goes to the device) -> checks -> wait for the period -> Scan_IN
+
+  Tasks. The program of the project is cut into tasks by the blocks Task and EndTask:
+      @Task(Name, Period, Priority) ... @EndTask(Name)
+      Period   ms, 0 = the task runs in every scan; N > 0 = it runs in a scan only if N ms have passed since its last run
+               (the task is skipped in the other scans);
+      Priority is accepted and ignored: the order of the tasks is the order of the blocks.
+  A task is never interrupted: it must end. The block EndTask jumps to TaskEnd, which starts the next task.
+  A program without any Task block is one task (ImplicitMain). Functions (FUNC ... RET) stand outside the tasks.
+  (up to MAX_TASKS - 1 = 7 tasks; more is a fault, code 18)
+
+  Checks (a violation stops the system with a FAULT, the outputs go to the safe state, the code is in sched.FaultCode):
+      21  the scan watchdog: the scan was longer than SCAN_WDG_MSEC (got = ms since the start of the scan, exp = the watchdog)
+      22  the scan period is exceeded (only if STOP_ON_OVERRUN; got = the scan time, exp = the period)
+      23  the stack is not balanced at the end of the scan (only if CHECK_STACK; got = SP, exp = SP at the start)
+      17  the table of the tasks is damaged (self test at the start)        18  more tasks than MAX_TASKS - 1
+  Counters and times (read them from the PC or over Modbus): sched.Scans, sched.ScanTime (the last scan, ms), sched.ScanMax,
+  sched.ScanMin, sched.Overrun (scans longer than the period). Statistics per task: sched.n, gapmax, runmax (slot 0 = the I/O
+  of the scan, 1.. = tasks in the order of registration, slot 8 = the whole scan): runs, the longest interval between two
+  starts and the longest run, ms. sched.ResetStat = 1 clears them and also sched.ScanMax / ScanMin / Overrun.
+
+  The watchdog uses the quantum timer of the VM (R31); the kernel (the code before the label redrobmarg) is not interrupted,
+  so the wait for the period and the work with the ports are not counted against it. Every scan restarts it.
+
+  The OS knows nothing about a particular microcontroller: the places that depend on the device are slots @@NAME@@ filled from the
+  target file: SYSTEM_PHY, SYSTEM_IO, TARGET_MACROS, SCAN_IN, SCAN_OUT (see Hybrid.xml).
+  Restrictions of the assembler: SDRI/LDRI/SDWI/LDWI take only R0..R15; R16 and above are used for arithmetic and MOV only.
+-->
+<types>
+
+System typedef
+{
+  ID:                  word;
+@@SYSTEM_PHY@@
+  Interrupt:          dword;
+  IP:               byte[4];
+  Status:              byte;
+  IsActive:            byte;
+@@SYSTEM_IO@@
+  Time:               dword;
+  AddrTime:           dword;
+  CycleTime:          dword;
+}
+
+ScanMsg typedef{
+  Fault:      byte[160];
+}
+ScanSched typedef{
+  Pad:                dword;      /* addresses 0..3 are not used: the words below are on even addresses (Modbus register = address / 2) */
+  ResetStat:           word;      /* write 1: clear the statistics (n, gapmax, runmax) and ScanMax, ScanMin, Overrun */
+  Spare:               word;
+  Item:               dword;      /* the running task (index in tasks) */
+  Idx:                dword;      /* the task of the scan that is next */
+  TaskCount:          dword;      /* 1 + the number of tasks (the slot 0 is the I/O of the scan) */
+  SysSP:              dword;      /* the stack of the scan */
+  Scans:              dword;      /* scans since the start */
+  ScanStart:          dword;      /* ms: the start of the current scan */
+  ScanTime:           dword;      /* ms: the last scan (without the wait for the period) */
+  ScanMax:            dword;      /* ms: the longest scan */
+  ScanMin:            dword;      /* ms: the shortest scan (0 = not measured yet) */
+  Overrun:            dword;      /* scans longer than SCAN_PERIOD_MS */
+  Quiet:              dword;
+  StatStart:          dword;
+  FaultCode:          dword;
+  FaultTask:          dword;
+  FaultGot:           dword;
+  FaultExp:           dword;
+  FaultSP:            dword;
+  FaultFP:            dword;
+  KickPtr:            dword;      /* pointer to Kick */
+  Kick:              dword[16];   /* the context that starts a scan; loading it restarts the watchdog */
+  tasks:     pointer[8];          /* entry addresses of the tasks */
+  period:     dword[8];           /* ms, 0 = every scan */
+  lastrun:    dword[8];           /* ms: the last run of a task that has a period */
+  n:         dword[9];     /* runs since the reset */
+  gapmax:    dword[9];     /* longest interval between two starts, ms */
+  runmax:    dword[9];     /* longest run, ms */
+  last:      dword[9];
+  begin:     dword[9];
+}
+</types>
+<variables>
+sched:ScanSched;
+system:System;
+schedmsg:ScanMsg;
+</variables>
+<objects>
+schedmsg.Fault = "FAULT code=%d(sched.FaultCode) task=%d(sched.FaultTask) got=%d(sched.FaultGot) exp=%d(sched.FaultExp) SP=%d(sched.FaultSP) FP=%d(sched.FaultFP) \n";
+</objects>
+<code>
+.Preprocessor
+@@TARGET_MACROS@@
+#define SCAN_PERIOD_MS      argument0
+#define SCAN_WDG_MSEC       argument1
+#define STOP_ON_OVERRUN     argument2
+#define CHECK_STACK         argument3
+#define ERR_SELF           17
+#define ERR_TASK_LIMIT     18
+#define ERR_WDG            21
+#define ERR_OVERRUN        22
+#define ERR_STACK          23
+#define MAX_TASKS           8
+#define SCAN_SLOT           8
+#define REGISTER_TASK(period, prio, label) MOVI R13 period; ADDRL R1 @LabelAddress(label); CALL AddTask
+#define TSTART(slot) MOVI R0 slot; CALL StatBegin
+#define TEND(slot)   MOVI R0 slot; CALL StatEnd
+      // PASSARGUMENTS(a, b, c...): pushes every argument onto the stack, in the given order.
+      // Any number of arguments is allowed, also none. Each one is loaded with LDRI (32 bit).
+#define PASSARGUMENTS(args...) LDRI R1 args; PUSH R1
+      // POPARGUMENTS(a, b, c...): removes the same arguments from the stack after the call (RET does not do it).
+#define POPARGUMENTS(args...) POP R1
+#define PASSOUTADDRS(args...) ADDRL R1 args; PUSH R1
+#define POPOUTADDRS(args...) POP R1
+
+%DINAMIC_DEFINES%
+.EndPreprocessor
+.Program
+RWCNTX RDCD                             R0;
+JISBIT R0 0                       Scan_IN;
+JISBIT R0 1                       WdgHit;
+CALL InitialManager;
+RWCNTX READ                 sched.KickPtr;      /* the first scan: the watchdog counts from here */
+NOP 0;
+
+/* ======== the scan watchdog: the quantum timer has expired while a task was running ======== */
+WdgHit:
+LDRI    R1                   system.AddrTime;
+LDPHY   R1         R1;
+LDRI    R2                   sched.ScanStart;
+SUB     R5         R1                         R2;
+MOVI    R6                       SCAN_WDG_MSEC;
+MOVI    R7                             ERR_WDG;
+JMPI                                       Fault;
+NOP 0;
+
+InitialManager:
+MOV   R0                                 R28;
+SDRI  R0                     system.AddrTime;
+ADDRL R0           @LabelAddress(redrobmarg);
+MOV   R29                                 R0;
+MOVI  R31                                 -1;
+MOVI  R0                                   1;
+SDRI  R0                       sched.TaskCount;      /* the slot 0 is the I/O of the scan, the tasks start at 1 */
+%ADDTASK%
+LDRI  R0                       sched.TaskCount;
+MOVI  R1                                     1;
+JNEQL R0         R1                    HaveTasks;
+REGISTER_TASK(0, 3, ImplicitMain)
+HaveTasks:
+MOV   R0                                  SP;
+SDRI  R0                           sched.SysSP;
+/* the context that starts a scan: PC = Scan_IN, SP = FP = the stack of the scan, the rest 0.
+   RWCNTX READ of it restarts the watchdog (the quantum timer is reset by every context load) */
+ADDRL R3                    @SymbolAddress(sched.Kick);
+ADDRL R1                      @LabelAddress(Scan_IN);
+SDR   R3         R1             @SymbolAddress(PC);
+SDR   R3         R0             @SymbolAddress(SP);
+SDR   R3         R0             @SymbolAddress(LP);
+SDR   R3         R0             @SymbolAddress(FP);
+SDRI  R3                           sched.KickPtr;
+LDRI  R0                       sched.TaskCount;
+SDRI  R0                           sched.Item;
+CALL  SelfTest;
+LDRI  R1                   system.AddrTime;
+LDPHY R1         R1;
+ADDI  R1                                   50;
+SDRI  R1                          sched.Quiet;
+CALL  WinReset;
+MOVI  R0                        SCAN_WDG_MSEC;
+MOV   R31                                 R0;
+JTRUE R0                            InitWdgOn;
+MOVI  R31                                 -1;      /* the watchdog is off */
+InitWdgOn:
+RET;
+NOP 0;
+
+AddTask:
+LDRI    R7                       sched.TaskCount;
+MOVI    R6                                MAX_TASKS;
+JGRE    R6         R7                        AtCount;
+MOV     R5                                      R7;
+MOVI    R6                                      0;
+MOVI    R7                            ERR_TASK_LIMIT;
+JMPI                                         Fault;
+AtCount:
+MOV     R5                                      R7;
+MULI    R5                                      4;
+ADDRL   R6           @SymbolAddress(sched.tasks);
+ADD     R6         R6                          R5;
+SDR     R6         R1                          0;
+ADDRL   R6           @SymbolAddress(sched.period);
+ADD     R6         R6                          R5;
+SDR     R6         R13                         0;
+ADDI    R7                                      1;
+SDRI    R7                       sched.TaskCount;
+RET;
+NOP 0;
+
+/* ======== Scan_IN: the start of a scan ======== */
+Scan_IN:
+LDRI    SP                           sched.SysSP;     /* the stack of a scan is always the same */
+MOV     FP                                    SP;
+LDRI    R1                   system.AddrTime;
+LDPHY   R1         R1;
+SDRI    R1                       sched.ScanStart;
+TSTART(SCAN_SLOT)
+TSTART(0)
+CALL    ReadPorts;
+TEND(0)
+MOVI    R0                                      0;
+SDRI    R0                              sched.Idx;
+
+/* ======== the next task of the scan (the slot 0, the I/O, is skipped) ======== */
+NextTask:
+LDRI    R0                              sched.Idx;
+ADDI    R0                                      1;
+SDRI    R0                              sched.Idx;
+LDRI    R1                         sched.TaskCount;
+JGEQ    R0         R1                       Scan_OU;
+SDRI    R0                             sched.Item;
+MULI    R0                                      4;
+ADDRL   R3           @SymbolAddress(sched.period);
+ADD     R3         R3                          R0;
+LDR     R2         R3                          0;
+JFLSE   R2                                 RunTask;   /* no period: the task runs in every scan */
+LDRI    R1                   system.AddrTime;
+LDPHY   R1         R1;
+ADDRL   R3           @SymbolAddress(sched.lastrun);
+ADD     R3         R3                          R0;
+LDR     R4         R3                          0;
+SUB     R5         R1                         R4;
+JGEQ    R5         R2                    PeriodDue;
+JMPI                                      NextTask;   /* the time has not come: the task is skipped in this scan */
+PeriodDue:
+SDR     R3         R1                          0;
+RunTask:
+ADDRL   R3           @SymbolAddress(sched.tasks);
+ADD     R3         R3                          R0;
+LDR     R2         R3                          0;
+JMP     R2;
+
+/* ======== TaskEnd: the task is finished (the block EndTask jumps here) ======== */
+TaskEnd:
+LDRI    R0                             sched.Item;
+CALL    StatEnd;
+JMPI                                      NextTask;
+
+/* ======== Scan_OU: the end of a scan: outputs, times, checks, the wait for the period ======== */
+Scan_OU:
+TSTART(0)
+CALL    WritePorts;
+TEND(0)
+TEND(SCAN_SLOT)
+LDRI    R1                   system.AddrTime;
+LDPHY   R1         R1;
+LDRI    R2                       sched.ScanStart;
+SUB     R0         R1                         R2;
+SDRI    R0                         sched.ScanTime;
+LDRI    R2                          sched.ScanMax;
+JGEQ    R2         R0                      ScNoMax;
+SDRI    R0                          sched.ScanMax;
+ScNoMax:
+LDRI    R2                          sched.ScanMin;
+JFLSE   R2                                ScSetMin;
+JGEQ    R0         R2                      ScNoMin;
+ScSetMin:
+SDRI    R0                          sched.ScanMin;
+ScNoMin:
+CALL    StatPoll;
+LDRI    R0                             sched.Scans;
+ADDI    R0                                      1;
+SDRI    R0                             sched.Scans;
+MOVI    R0                            CHECK_STACK;
+JFLSE   R0                              ScStackOk;
+MOV     R5                                     SP;
+LDRI    R6                            sched.SysSP;
+JNEQL   R5         R6                   StackBad;
+ScStackOk:
+MOVI    R2                         SCAN_PERIOD_MS;
+JFLSE   R2                                 ScKick;   /* no period: the next scan starts at once */
+LDRI    R0                          sched.ScanTime;
+JGEQ    R2         R0                      ScWait;
+LDRI    R3                          sched.Overrun;      /* the scan is longer than the period */
+ADDI    R3                                      1;
+SDRI    R3                          sched.Overrun;
+MOVI    R3                          STOP_ON_OVERRUN;
+JFLSE   R3                                 ScKick;
+MOV     R5                                     R0;
+MOV     R6                                     R2;
+MOVI    R7                            ERR_OVERRUN;
+JMPI                                       Fault;
+ScWait:
+LDRI    R3                       sched.ScanStart;
+ADD     R3         R3                         R2;
+ScWaitLoop:
+LDRI    R1                   system.AddrTime;
+LDPHY   R1         R1;
+JGRE    R3         R1                  ScWaitLoop;   /* the kernel is not interrupted, the watchdog does not count the wait */
+ScKick:
+RWCNTX READ                     sched.KickPtr;      /* the next scan, the watchdog counts from here */
+NOP 0;
+StackBad:
+MOVI    R7                              ERR_STACK;
+JMPI                                       Fault;
+
+/* ======== statistics: slot 0 = I/O task, 1..n = user tasks, slot 8 = the whole scan ======== */
+StatBeginCur:
+LDRI    R0                            sched.Item;
+StatBegin:
+MOV     R1                                   R0;
+MULI    R1                                    4;
+LDRI    R2                   system.AddrTime;
+LDPHY   R2         R2;
+ADDRL   R3            @SymbolAddress(sched.n);
+ADD     R3         R3                        R1;
+LDR     R4         R3                         0;
+ADDI    R4                                    1;
+SDR     R3         R4                         0;
+ADDRL   R3         @SymbolAddress(sched.last);
+ADD     R3         R3                        R1;
+LDR     R4         R3                         0;
+SDR     R3         R2                         0;
+JFLSE   R4                              SbBegin;
+SUB     R4         R2                        R4;
+ADDRL   R3       @SymbolAddress(sched.gapmax);
+ADD     R3         R3                        R1;
+LDR     R5         R3                         0;
+JGEQ    R5         R4                   SbBegin;
+SDR     R3         R4                         0;
+SbBegin:
+ADDRL   R3        @SymbolAddress(sched.begin);
+ADD     R3         R3                        R1;
+SDR     R3         R2                         0;
+RET;
+
+/* R0 = slot. runmax by run duration (if begin was not reset by the window) */
+StatEnd:
+MOV     R1                                   R0;
+MULI    R1                                    4;
+LDRI    R2                   system.AddrTime;
+LDPHY   R2         R2;
+ADDRL   R3        @SymbolAddress(sched.begin);
+ADD     R3         R3                        R1;
+LDR     R4         R3                         0;
+JFLSE   R4                                SeOut;
+MOVI    R5                                    0;
+SDR     R3         R5                         0;
+SUB     R4         R2                        R4;
+ADDRL   R3       @SymbolAddress(sched.runmax);
+ADD     R3         R3                        R1;
+LDR     R5         R3                         0;
+JGEQ    R5         R4                       SeOut;
+SDR     R3         R4                         0;
+SeOut:
+RET;
+
+/* R0 = slot, R1 = units of work */
+
+WinReset:
+MOVI    R0                                    0;
+MOVI    R2                                   36;   /* 4 arrays x 9 slots: n, gapmax, runmax, last; begin stays */
+ADDRL   R3            @SymbolAddress(sched.n);
+WrClr:
+SDR     R3         R0                         0;
+ADDI    R3                                    4;
+SUBI    R2                                    1;
+JTRUE   R2                                WrClr;
+LDRI    R1                   system.AddrTime;
+LDPHY   R1         R1;
+SDRI    R1                       sched.StatStart;
+RET;
+
+StatPoll:
+LDWI    R0                    sched.ResetStat;
+JFLSE   R0                               SpOut;
+MOVI    R0                                    0;
+SDWI    R0                    sched.ResetStat;
+CALL                                   WinReset;
+SpOut:
+RET;
+
+/* ======== ports: the target code (slots) is shared by both modes ======== */
+ReadPorts:
+MOVI    R2                                    1;
+@@SCAN_IN@@
+RET;
+
+WritePorts:
+@@SCAN_OUT@@
+RET;
+
+/* the table of the tasks is checked once at the start: every entry points into the program */
+SelfTest:
+MOVI    R2                                      1;
+ADDRL   R3           @SymbolAddress(sched.tasks);
+ADDI    R3                                      4;
+SelfLoop:
+LDR     R4         R3                          0;
+ADDRL   R1               @LabelAddress(redrobmarg);
+JGEQ    R4         R1                     SelfLow;
+MOV     R5                                     R4;
+MOV     R6                                     R1;
+MOVI    R7                               ERR_SELF;
+JMPI                                         Fault;
+SelfLow:
+ADDRL   R1               @LabelAddress(ProgramEnd);
+JGEQ    R1         R4                       SelfOk;
+MOV     R5                                     R4;
+MOV     R6                                     R1;
+MOVI    R7                               ERR_SELF;
+JMPI                                         Fault;
+SelfOk:
+ADDI    R3                                      4;
+ADDI    R2                                      1;
+LDRI    R0                         sched.TaskCount;
+JNEQL   R2         R0                    SelfLoop;
+RET;
+
+Fault:
+LDRI    R0                            sched.FaultCode;
+JTRUE   R0                            FaultHalt;
+SDRI    R7                            sched.FaultCode;
+SDRI    R5                             sched.FaultGot;
+SDRI    R6                             sched.FaultExp;
+LDRI    R0                          sched.Item;
+SDRI    R0                            sched.FaultTask;
+MOV     R0                                    SP;
+SDRI    R0                              sched.FaultSP;
+MOV     R0                                    FP;
+SDRI    R0                              sched.FaultFP;
+ADDRL   R0       @SymbolAddress(schedmsg.Fault);
+EXTFN   R0         R0          R0              32;
+FaultHalt:
+MODE                                            4;
+JMPI                                    FaultHalt;
+
+
+/* ===================================================================== */
+/*                         USER TASKS                                    */
+/* ===================================================================== */
+redrobmarg:
+NOP 0;
+
+/* ======== user tasks: the blocks Task ... EndTask of the program (the code generator puts them here) ======== */
+ImplicitMain:
+MOVI R0 1;
+CALL StatBeginCur;
+MOVI R0 1;
+%DINAMIC_INSTRUCTION_SEQUENCE%
+JMPI TaskEnd;
+MODE 4;
+/* ======== user functions ======== */
+%DINAMIC_FUNCTION_SEQUENCE%
+MODE 4;
+ProgramEnd:
+NOP 0;
+.EndProgram
+</code>
+</OS>

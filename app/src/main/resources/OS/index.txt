@@ -1,0 +1,5 @@
+# One OS per line (file name in this folder). The OS is chosen in the Project Settings and is saved in the project file by its Id (the attribute Id of the root element must be unique).
+Hybrid.xml
+RTOS.xml
+Scan.xml
+Linear.xml

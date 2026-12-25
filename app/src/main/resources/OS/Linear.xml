@@ -1,0 +1,327 @@
+<?xml version='1.0' encoding='utf-8'?>
+<OS Id="os.linear" Name="Linear" Date="15.12.2026" Version="1">
+<Description>Linear scan: the tasks run one after another in a fixed order, nothing interrupts them.</Description>
+<!--
+  OS: linear scan, like a classic PLC. There is no scheduler, no context switching and no timer interrupt (R31 = -1):
+      Scan_IN (read the inputs) -> task 1 -> task 2 -> ... -> task n -> Scan_OU (write the outputs) -> Scan_IN ...
+  A task runs until its EndTask: nothing preempts it, so the data that tasks share needs no protection. The order of the tasks is the
+  order of the Task blocks in the program. All tasks run on the one stack of the program (there are no task stacks).
+  The price: one task that never ends stops the whole scan, and there is no watchdog here (the hybrid OS has one).
+
+  Tasks. The program of the project is cut into tasks by the blocks Task and EndTask:
+      @Task(Name, Period, Priority) ... @EndTask(Name)
+      Period and Priority are accepted (the blocks are the same in every OS) and ignored: every task runs once per scan.
+  The block Task registers the task: its @PASTE_TO puts REGISTER_TASK(period, priority, Name) in place of the mark %ADDTASK%
+  (up to MAX_TASKS - 1 tasks; AddTask stops the system with a fault if there are more or the priority is wrong).
+  The block EndTask jumps to TaskEnd, which starts the next task of the scan (or Scan_OU after the last one).
+  A program without any Task block is one task (ImplicitMain); the code that stands between the tasks is never executed.
+  Functions (FUNC ... RET) stand outside the tasks.
+
+  Diagnostics: sched.Scans (scans done), sched.ScanMaxAll (the longest scan, ms), and the arrays sched.n / gapmax / runmax
+  (slot 0 = writing of the outputs, 1.. = tasks in the order of registration, slot 8 = the whole scan): runs, the longest
+  interval between two starts and the longest run, ms. They are cleared when sched.ResetStat is written with 1.
+  sched.ModeAct is always 0. A fault (task limit, bad priority) stops the system: sched.FaultCode and the message
+  schedmsg.Fault tell what happened.
+
+  The OS knows nothing about a particular microcontroller: every place that depends on the device is a slot
+  @@NAME@@ filled from the target file (targets/*.xml, chosen per project):
+    SYSTEM_PHY   - fields of System: pointers to the physical I/O registers
+    SYSTEM_IO    - field of System: the image of the device inputs/outputs
+    TARGET_MACROS- assembler macros of the target (inside .Preprocessor)
+    SCAN_IN      - code that reads the device inputs into system.emodule_   (called as the subroutine ReadPorts)
+    SCAN_OUT     - code that writes system.emodule_ outputs to the device   (called as the subroutine WritePorts)
+  Restrictions of the assembler: SDRI/LDRI/SDWI/LDWI take only R0..R15 (SDRI R28 silently becomes SDRI R12);
+  R16 and above are used for arithmetic and MOV only.
+-->
+<types>
+
+System typedef
+{
+  ID:                  word;
+@@SYSTEM_PHY@@
+  Interrupt:          dword;
+  IP:               byte[4];
+  Status:              byte;
+  IsActive:            byte;
+@@SYSTEM_IO@@
+  Time:               dword;
+  AddrTime:           dword;
+  CycleTime:          dword;
+}
+
+RtMsg typedef{
+  Fault:      byte[160];
+}
+RtSched typedef{
+  Pad:                dword;      /* addresses 0..3 are not used: the words below are on even addresses (Modbus register = address / 2) */
+  ResetStat:           word;      /* write 1: clear the statistics (n, gapmax, runmax) */
+  Spare:               word;
+  ModeAct:            dword;      /* always 0 (scan); the same field and value as the Turbo mode of the hybrid OS */
+  Item:               dword;      /* index of the running task: 1.. in the order of registration */
+  TaskCount:          dword;      /* registered tasks + 1 (index 0 is the I/O part of the scan) */
+  TurboIdx:           dword;      /* index of the task that runs now (the scan position) */
+  StatStart:          dword;      /* time of the last statistics reset, ms */
+  Scans:              dword;      /* scans done */
+  ScanMaxAll:         dword;      /* ms: the longest scan since the start */
+  FaultCode:          dword;
+  FaultTask:          dword;
+  FaultGot:           dword;
+  FaultExp:           dword;
+  FaultSP:            dword;
+  FaultFP:            dword;
+  entry:     dword[8];            /* entry addresses of the tasks (index 0 is not used) */
+  n:         dword[9];     /* runs since the reset */
+  gapmax:    dword[9];     /* longest interval between two starts, ms */
+  runmax:    dword[9];     /* longest run, ms */
+  last:      dword[9];
+  begin:     dword[9];
+}
+</types>
+<variables>
+sched:RtSched;
+system:System;
+schedmsg:RtMsg;
+</variables>
+<objects>
+schedmsg.Fault = "FAULT code=%d(sched.FaultCode) task=%d(sched.FaultTask) got=%d(sched.FaultGot) exp=%d(sched.FaultExp) SP=%d(sched.FaultSP) FP=%d(sched.FaultFP) \n";
+sched.ModeAct = 0;
+</objects>
+<code>
+.Preprocessor
+@@TARGET_MACROS@@
+#define MAX_TASKS           8
+#define SCAN_SLOT           8
+#define ERR_TASK_LIMIT     18
+#define ERR_TASK_PRIO      19
+#define REGISTER_TASK(period, prio, label) MOVI R0 1; MOVI R13 period; MOVI R16 prio; ADDRL CNXT @LabelAddress(label); CALL AddTask
+#define TSTART(slot) MOVI R0 slot; CALL StatBegin
+#define TEND(slot)   MOVI R0 slot; CALL StatEnd
+      // PASSARGUMENTS(a, b, c...): pushes every argument onto the stack, in the given order.
+      // Any number of arguments is allowed, also none. Each one is loaded with LDRI (32 bit).
+#define PASSARGUMENTS(args...) LDRI R1 args; PUSH R1
+      // POPARGUMENTS(a, b, c...): removes the same arguments from the stack after the call (RET does not do it).
+#define POPARGUMENTS(args...) POP R1
+#define PASSOUTADDRS(args...) ADDRL R1 args; PUSH R1
+#define POPOUTADDRS(args...) POP R1
+
+%DINAMIC_DEFINES%
+.EndPreprocessor
+.Program
+RWCNTX RDCD                             R0;      /* the start reason: read and cleared as in the other OS; here only the start exists */
+CALL    InitialManager;
+JMPI                                       Scan_IN;
+NOP 0;
+
+/* ======== start: the tasks are registered, then the scan begins ======== */
+InitialManager:
+MOV   R0                                 R28;
+SDRI  R0                     system.AddrTime;
+ADDRL R0           @LabelAddress(redrobmarg);
+MOV   R29                                 R0;
+MOVI  R31                                 -1;      /* no context switching: nothing interrupts a task */
+MOVI  R0                                   1;      /* index 0 is the I/O part of the scan */
+SDRI  R0                       sched.TaskCount;
+%ADDTASK%
+LDRI  R0                       sched.TaskCount;
+MOVI  R1                                     1;
+JNEQL R0         R1                    HaveTasks;
+REGISTER_TASK(0, 3, ImplicitMain)
+HaveTasks:
+CALL  WinReset;
+RET;
+NOP 0;
+
+/* R13 = period, R16 = priority (both ignored by the scan, the priority is checked), CNXT = the entry of the task */
+AddTask:
+LDRI    R7                       sched.TaskCount;
+MOVI    R6                                MAX_TASKS;
+JGRE    R6         R7                        AtCount;
+MOV     R5                                      R7;
+MOVI    R7                            ERR_TASK_LIMIT;
+JMPI                                         Fault;
+AtCount:
+MOV     R5                                     R16;
+MOVI    R6                                      7;
+JGEQ    R6         R5                        AtPrio;
+MOVI    R7                            ERR_TASK_PRIO;
+JMPI                                         Fault;
+AtPrio:
+LDRI    R7                       sched.TaskCount;
+MOV     R2                                      R7;
+MULI    R2                                      4;
+ADDRL   R6           @SymbolAddress(sched.entry);
+ADD     R2         R2                          R6;
+SDR     R2         CNXT                         0;
+ADDI    R7                                      1;
+SDRI    R7                       sched.TaskCount;
+RET;
+
+/* ======== statistics: slot 0 = I/O task, 1..n = user tasks, n+1 = whole Turbo scan ======== */
+StatBeginCur:
+LDRI    R0                            sched.Item;
+StatBegin:
+MOV     R1                                   R0;
+MULI    R1                                    4;
+LDRI    R2                   system.AddrTime;
+LDPHY   R2         R2;
+ADDRL   R3            @SymbolAddress(sched.n);
+ADD     R3         R3                        R1;
+LDR     R4         R3                         0;
+ADDI    R4                                    1;
+SDR     R3         R4                         0;
+ADDRL   R3         @SymbolAddress(sched.last);
+ADD     R3         R3                        R1;
+LDR     R4         R3                         0;
+SDR     R3         R2                         0;
+JFLSE   R4                              SbBegin;
+SUB     R4         R2                        R4;
+ADDRL   R3       @SymbolAddress(sched.gapmax);
+ADD     R3         R3                        R1;
+LDR     R5         R3                         0;
+JGEQ    R5         R4                   SbBegin;
+SDR     R3         R4                         0;
+SbBegin:
+ADDRL   R3        @SymbolAddress(sched.begin);
+ADD     R3         R3                        R1;
+SDR     R3         R2                         0;
+RET;
+
+/* R0 = slot. runmax by run duration (if begin was not reset by the window) */
+StatEnd:
+MOV     R1                                   R0;
+MULI    R1                                    4;
+LDRI    R2                   system.AddrTime;
+LDPHY   R2         R2;
+ADDRL   R3        @SymbolAddress(sched.begin);
+ADD     R3         R3                        R1;
+LDR     R4         R3                         0;
+JFLSE   R4                                SeOut;
+MOVI    R5                                    0;
+SDR     R3         R5                         0;
+SUB     R4         R2                        R4;
+ADDRL   R3       @SymbolAddress(sched.runmax);
+ADD     R3         R3                        R1;
+LDR     R5         R3                         0;
+JGEQ    R5         R4                       SeOut;
+SDR     R3         R4                         0;
+SeOut:
+RET;
+
+/* R0 = slot, R1 = units of work */
+
+WinReset:
+MOVI    R0                                    0;
+MOVI    R2                                   36;   /* 4 arrays x 9 slots: n, gapmax, runmax, last; begin stays */
+ADDRL   R3            @SymbolAddress(sched.n);
+WrClr:
+SDR     R3         R0                         0;
+ADDI    R3                                    4;
+SUBI    R2                                    1;
+JTRUE   R2                                WrClr;
+LDRI    R1                   system.AddrTime;
+LDPHY   R1         R1;
+SDRI    R1                       sched.StatStart;
+RET;
+
+StatPoll:
+LDWI    R0                    sched.ResetStat;
+JFLSE   R0                               SpOut;
+MOVI    R0                                    0;
+SDWI    R0                    sched.ResetStat;
+CALL                                   WinReset;
+SpOut:
+RET;
+
+/* ======== ports: the target code (slots) is shared by both modes ======== */
+ReadPorts:
+MOVI    R2                                    1;
+@@SCAN_IN@@
+RET;
+
+WritePorts:
+@@SCAN_OUT@@
+RET;
+
+/* ======== the scan: Scan_IN -> task 1 -> ... -> task n -> Scan_OU -> Scan_IN ======== */
+Scan_IN:
+TSTART(SCAN_SLOT)
+CALL                                  ReadPorts;
+MOVI    R0                                    0;
+SDRI    R0                       sched.TurboIdx;
+JMPI                                  NextTask;
+
+Scan_OU:
+TSTART(0)
+CALL                                 WritePorts;
+TEND(0)
+ADDRL   R3                    @SymbolAddress(sched.begin);
+LDR     R0         R3                            32;   /* the start of this scan (slot SCAN_SLOT) */
+JFLSE   R0                                  ScNoMax;
+LDRI    R1                   system.AddrTime;
+LDPHY   R1         R1;
+SUB     R0         R1                            R0;
+LDRI    R2                         sched.ScanMaxAll;
+JGEQ    R2         R0                       ScNoMax;
+SDRI    R0                         sched.ScanMaxAll;
+ScNoMax:
+TEND(SCAN_SLOT)
+CALL                                   StatPoll;
+LDRI    R0                       sched.Scans;
+ADDI    R0                                    1;
+SDRI    R0                       sched.Scans;
+JMPI                                   Scan_IN;
+
+/* ======== end of a user task (the block EndTask jumps here): the next task of the scan ======== */
+TaskEnd:
+LDRI    R0                            sched.Item;
+CALL                                   StatEnd;
+NextTask:
+LDRI    R0                       sched.TurboIdx;
+ADDI    R0                                    1;
+SDRI    R0                       sched.TurboIdx;
+LDRI    R1                       sched.TaskCount;
+JGEQ    R0         R1                    Scan_OU;      /* the last task is done */
+SDRI    R0                            sched.Item;
+MULI    R0                                    4;
+ADDRL   R3           @SymbolAddress(sched.entry);
+ADD     R0         R0                         R3;
+LDR     R2         R0                         0;
+JMP     R2;
+
+Fault:
+LDRI    R0                            sched.FaultCode;
+JTRUE   R0                            FaultHalt;
+SDRI    R7                            sched.FaultCode;
+SDRI    R5                             sched.FaultGot;
+SDRI    R6                             sched.FaultExp;
+LDRI    R0                          sched.Item;
+SDRI    R0                            sched.FaultTask;
+MOV     R0                                    SP;
+SDRI    R0                              sched.FaultSP;
+MOV     R0                                    FP;
+SDRI    R0                              sched.FaultFP;
+ADDRL   R0       @SymbolAddress(schedmsg.Fault);
+EXTFN   R0         R0          R0              32;
+FaultHalt:
+MODE                                            4;
+JMPI                                    FaultHalt;
+
+redrobmarg:
+NOP 0;
+
+/* ======== user tasks: the blocks Task ... EndTask of the program (the code generator puts them here) ======== */
+ImplicitMain:
+MOVI    R0                                    1;
+CALL                              StatBeginCur;
+MOVI    R0                                    1;
+%DINAMIC_INSTRUCTION_SEQUENCE%
+JMPI                                    TaskEnd;
+MODE 4;
+/* ======== user functions ======== */
+%DINAMIC_FUNCTION_SEQUENCE%
+MODE 4;
+ProgramEnd:
+NOP 0;
+.EndProgram
+</code>
+</OS>

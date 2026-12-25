@@ -1,0 +1,1337 @@
+<?xml version='1.0' encoding='utf-8'?>
+<OS Id="os.hybrid" Name="Hybrid" Date="25.10.2026" Version="1">
+<Description>Hybrid scheduler: Turbo scan + preemptive RTOS, switchable at run time.</Description>
+<!--
+  Id (attribute of <OS>): the unique identifier of the OS. The project file stores this Id (not the name), so the OS can be
+  renamed; two OS files must not have the same Id. The OS is chosen in the Project Settings.
+  Data of the OS: <types> declares the types, <variables> declares the variables (name: type;) - both are shown in the Var window;
+  <objects> holds what is set up after the declaration (initial values, messages); <code> is the assembler text.
+  OS parameters (InParameter), the same idea as the InParameter of an LD_Unit: the list is declared here, Project Settings
+  shows a field for each parameter when this OS is chosen, and the entered values replace argument0, argument1, ... in the
+  OS text before the program is generated (the index is the position in this list, so do not reorder the list without
+  changing the numbers in the text). The text of <p> is the label of the field; attributes:
+      Name     key under which the value is remembered for the project
+      Type     int | bool | choice | text   (bool is put in as 1 / 0, choice as the value in front of "=")
+      Default  value used when the user did not change it
+      Min, Max limits of an int;   Unit  shown after the field;   Hint  tooltip;   Options  choice: value=Label|value=Label
+  argument0 CONTEXT_SWITCH_MSEC   argument1 IO_PERIOD_MS   argument2 sched.TypeRuntime (start mode)
+  argument3 TURBO_WDG_MSEC   argument4 TURBO_HOLD_MSEC   argument5 TURBO_BLAME_PCT   argument6 STACK_SIZE
+-->
+<InParameter>
+  <p Name="CONTEXT_SWITCH_MSEC" Type="int" Default="2" Min="1" Max="100" Unit="ms"
+     Hint="RTOS: quantum of the context switch (the timer R31). Tasks of the same priority take turns every quantum.">Context switch quantum:</p>
+  <p Name="IO_PERIOD_MS" Type="int" Default="5" Min="1" Max="1000" Unit="ms"
+     Hint="RTOS: how often the I/O task reads the inputs and writes the outputs (the cycle of the I/O).">I/O scan period:</p>
+  <p Name="START_MODE" Type="choice" Default="0" Options="0=Turbo scan|1=RTOS"
+     Hint="Mode after the start (sched.TypeRuntime). It can be switched later while the device runs, from the PC or over Modbus.">Start mode:</p>
+  <p Name="TURBO_WDG_MSEC" Type="int" Default="50" Min="0" Max="32000" Unit="ms"
+     Hint="Turbo: budget of one scan. When it expires the task that hangs is isolated and the RTOS takes over. 0 = no watchdog.">Turbo scan watchdog:</p>
+  <p Name="TURBO_HOLD_MSEC" Type="int" Default="1000" Min="0" Max="32000" Unit="ms"
+     Hint="After an overload without a culprit the system stays in the RTOS at least this long, so that it does not flap between the modes.">Hold in RTOS after overload:</p>
+  <p Name="TURBO_BLAME_PCT" Type="int" Default="50" Min="1" Max="100" Unit="%"
+     Hint="A task is blamed for a hang if it has been running for this percent of the watchdog budget or more.">Blame threshold:</p>
+  <p Name="STACK_SIZE" Type="int" Default="160" Min="64" Max="1024" Unit="bytes"
+     Hint="Stack of every task. RAM taken by the tasks: (stack + about 100 bytes) x number of tasks. Use a multiple of 4.">Task stack size:</p>
+</InParameter>
+<!--
+  OS: hybrid scheduler. One program, two run modes that can be switched while the device runs.
+
+  sched.TypeRuntime (word, even address, Modbus register = address / 2) is the REQUEST of the mode:
+      0 - Turbo scan: Scan_IN -> task 1 -> task 2 -> ... -> task n -> Scan_OU -> Scan_IN.
+          The tasks pass control to each other directly (TaskEnd -> TurboNext takes the next task from the
+          task table), the scheduler is not used, priorities and periods are ignored, like in a classic PLC.
+          The context switching is off (R31 = -1).
+      1 - RTOS: preemptive multitasking by priority with periods (quantum CONTEXT_SWITCH_MSEC).
+  sched.ModeAct is the ACTUAL mode, written by the kernel only: 0 Turbo, 1 RTOS, 2 the started tasks finish before Turbo.
+  The default is 0 (Turbo): a project works as a plain scan until the mode is changed.
+
+  Switching:
+      RTOS -> Turbo: no new jobs are released, the tasks that already started finish, then the Turbo scan begins.
+      Turbo -> RTOS: at the end of the scan, the periods count again from this moment.
+  A task that never ends in Turbo blocks the return: the request is checked between scans.
+
+  Adaptive hybrid mode (self-healing). Turbo is the default and it is supervised by a scan watchdog:
+      - every Turbo scan starts with the quantum timer R31 = sched.TurboWdg ms (default TURBO_WDG_MSEC = 50, 0 = no
+        watchdog); the context load that begins the next scan (ScanKick) reloads it, so the budget is a whole scan;
+      - when the budget expires, the task that was running (sched.Item) is blamed (TurboHangRecover): its registers are saved
+        into its own context area, the used part of the Turbo stack is moved to its private stack, the task becomes a
+        background task of the lowest priority in use (sched.LowPrio, period 0, Busy = 1: it shares the CPU with the other
+        background tasks of that priority), the other tasks restart from their entries
+        and the RTOS takes over (modeAct = 1, history record EV_HANG). The critical tasks keep their deadlines;
+      - Turbo is locked out while sched.HangTask is not 0, whatever sched.TypeRuntime says;
+      - when the isolated task ends (TaskEnd -> HangEnd) its priority and period come back, the lock is released, and, if
+        sched.TypeRuntime is 0, the system returns to Turbo through the draining state (modeAct = 2) without a restart;
+      - sched.HangClear = 1 aborts the isolated task (it starts again from its entry) and releases the lock.
+      - the blame is careful: only a task that has been running for sched.BlamePct percent of the budget (default 50) or more is
+        isolated. If the scan is slow as a whole (a sum of well-behaved tasks), the running task finishes its job in the RTOS at its own
+        priority, nobody is isolated (history record EV_OVERLOAD, sched.OverloadCount), and Turbo is not entered again for
+        sched.TurboHold ms (default 1000), so that the system does not flap between the modes.
+  Integrity: sched.Viol counts the missed deadlines and overruns of the periodic tasks, sched.RtosViol the ones of the last RTOS
+  residence (0 = ok); sched.ScanMaxAll is the longest Turbo scan since the start (the window statistics are cleared at every transition).
+  Diagnostics: sched.HangTask, HangCount, HangMs, HangStart, TurboMs / RtosMs (the last residences), ToTurbo / ToRtos, the
+  statistics n / gapmax / runmax (slot 8 = the whole Turbo scan) and the ring of the last 8 events sched.ev
+  (time ms, kind*65536 + task, value): kind 1 to RTOS (value = Turbo residence), 2 to Turbo (value = drain, ms),
+  3 hang isolated (value = the watchdog budget), 4 hang finished (value = its duration), 5 hang cleared (value = duration), 6 overload without a culprit (task = the one that was running, value = the budget).
+  A hung task that cannot be moved (its stack is deeper than STACK_SIZE - 16) starts again from its entry on its own stack.
+
+  Tasks. The program of the project is cut into tasks by the blocks Task and EndTask:
+      @Task(Name, Period, Priority) ... @EndTask(Name)
+      Period   ms, 0 = background task (it starts again as soon as it ends);
+      Priority 1..7, smaller number = higher priority (0 is the I/O task of the kernel, which reads the inputs and writes the
+               outputs every IO_PERIOD_MS in the RTOS mode). Tasks of the same priority take turns.
+  The block Task registers the task: its @PASTE_TO puts REGISTER_TASK(period, priority, Name) in place of the mark %ADDTASK%
+  (up to MAX_TASKS - 1 tasks; AddTask stops the system with a fault if there are more or the priority is wrong).
+  The block EndTask jumps to TaskEnd, where the kernel decides what is next: Turbo - the next task, RTOS - the end of the job
+  (MODE 3, MODE 4) or the next lap of a background task. A program without any Task block is one background task
+  of priority 3 (ImplicitMain); the code that stands between the tasks is never executed.
+  Functions (FUNC ... RET) stand outside the tasks.
+
+  Statistics (sched.n, sched.gapmax, sched.runmax; slot 0 = I/O task, 1.. = tasks in the order of registration, slot 8 = the whole
+  Turbo scan): runs, the longest interval between two starts and the longest run, ms. They are cleared at every mode change and when
+  sched.ResetStat is written with 1.
+
+  The OS knows nothing about a particular microcontroller: every place that depends on the device is a slot
+  @@NAME@@ filled from the target file (targets/*.xml, chosen per project):
+    SYSTEM_PHY   - fields of System: pointers to the physical I/O registers
+    SYSTEM_IO    - field of System: the image of the device inputs/outputs
+    TARGET_MACROS- assembler macros of the target (inside .Preprocessor)
+    SCAN_IN      - code that reads the device inputs into system.emodule_   (called as the subroutine ReadPorts)
+    SCAN_OUT     - code that writes system.emodule_ outputs to the device   (called as the subroutine WritePorts)
+  Restrictions of the assembler: SDRI/LDRI/SDWI/LDWI take only R0..R15 (SDRI R28 silently becomes SDRI R12);
+  R16 and above are used for arithmetic and MOV only.
+-->
+<types>
+
+System typedef
+{
+  ID:                  word;
+@@SYSTEM_PHY@@
+  Interrupt:          dword;
+  IP:               byte[4];
+  Status:              byte;
+  IsActive:            byte;
+@@SYSTEM_IO@@
+  Time:               dword;
+  AddrTime:           dword;
+  CycleTime:          dword;
+}
+
+RtStack typedef{
+  R:     dword[16];
+  Size:      dword;
+}
+RtThread typedef{
+  Priority:     dword;
+  IsActive:     dword;
+  Busy:         dword;
+  Fresh:        dword;
+  Rel:          dword;
+  Stack:     RtStack;
+  Time:         dword;
+  Period:       dword;
+  Entry:        dword;      /* the entry address of the task */
+}
+RtMsg typedef{
+  Fault:      byte[160];
+}
+RtSched typedef{
+  Pad:                dword;      /* addresses 0..3 are not used: the words below are on even addresses (Modbus register = address / 2) */
+  TypeRuntime:         word;      /* REQUEST: 0 - Turbo scan, 1 - preemptive RTOS. Written by the PC, Modbus or the program */
+  ResetStat:           word;      /* write 1: clear the statistics (n, gapmax, runmax) */
+  TurboWdg:           word;      /* scan budget of the Turbo mode, ms (default TURBO_WDG_MSEC); 0 = no watchdog */
+  HangClear:          word;      /* write 1: abort the isolated task, it starts again from its entry */
+  TurboHold:          word;      /* ms the RTOS stays after an overload without a culprit (default TURBO_HOLD_MSEC) */
+  BlamePct:           word;      /* a task is blamed if it has been running for this percent of the budget (default 50) */
+  ModeAct:            dword;      /* ACTUAL mode, written by the kernel only: 0 Turbo, 1 RTOS, 2 finishing started tasks before Turbo */
+  Item:               dword;
+  CurrentContext:     dword;
+  TaskCount:          dword;
+  Quiet:              dword;
+  SysSP:              dword;      /* stack of the Turbo scan: below all task stacks */
+  StatStart:          dword;      /* time of the last statistics reset, ms */
+  ToTurbo:            dword;      /* RTOS -> Turbo transitions */
+  ToRtos:             dword;      /* Turbo -> RTOS transitions */
+  Drain:              dword;      /* last finishing of started tasks before Turbo, ms */
+  DrainMax:           dword;
+  ReqTime:            dword;
+  Preempt:            dword;      /* context saves */
+  Switch:             dword;      /* context loads */
+  Scans:              dword;      /* Turbo scans */
+  TurboIdx:           dword;      /* index of the task running in the Turbo scan */
+  FaultCode:          dword;
+  FaultTask:          dword;
+  FaultGot:           dword;
+  FaultExp:           dword;
+  FaultSP:            dword;
+  FaultFP:            dword;
+  SkipTask:           dword;      /* the task whose context ResetRtosState leaves alone (the interrupted one), 0 = none */
+  HoldUntil:          dword;      /* ms: Turbo is not entered before this time (after an overload without a culprit) */
+  OverloadCount:      dword;      /* watchdog expirations without a culprit (the scan is slow as a whole) */
+  Viol:               dword;      /* missed deadlines and overruns of the periodic tasks since the start */
+  ViolBase:           dword;      /* Viol at the start of the current / last RTOS residence */
+  RtosViol:           dword;      /* violations during the last RTOS residence: 0 = integrity ok */
+  ScanMaxAll:         dword;      /* ms: the longest Turbo scan since the start */
+  LowPrio:            dword;      /* the lowest priority in use: an isolated task goes there */
+  HangTask:           dword;      /* index of the task isolated by the watchdog, 0 = none (Turbo is locked out meanwhile) */
+  HangPrio:           dword;      /* its priority and period before the isolation */
+  HangPeriod:         dword;
+  HangStart:          dword;      /* ms: time of the isolation */
+  HangMs:             dword;      /* ms: duration of the last hang */
+  HangCount:          dword;      /* watchdog expirations (hangs isolated) */
+  TurboSince:         dword;      /* ms: start of the current / last Turbo residence */
+  TurboMs:            dword;      /* ms: duration of the last Turbo residence */
+  RtosSince:          dword;      /* ms: start of the current / last RTOS residence */
+  RtosMs:             dword;      /* ms: duration of the last RTOS residence */
+  EvIdx:              dword;      /* number of the recorded events; the record is EvIdx mod 8 */
+  KickPtr:            dword;      /* pointer to Kick */
+  Kick:              dword[16];   /* the context that restarts the Turbo scan */
+  ev:                dword[24];   /* the event ring: 8 x (time ms, kind*65536 + task, value) */
+  tasks:     pointer[8];
+  rot:                dword[8];
+  starts:    dword[8];
+  latmax:    dword[8];
+  respmax:   dword[8];
+  miss:      dword[8];
+  over:      dword[8];
+  n:         dword[9];     /* runs since the reset */
+  gapmax:    dword[9];     /* longest interval between two starts, ms */
+  runmax:    dword[9];     /* longest run (with preemptions), ms */
+  last:      dword[9];
+  begin:     dword[9];
+}
+</types>
+<variables>
+sched:RtSched;
+system:System;
+schedmsg:RtMsg;
+</variables>
+<objects>
+schedmsg.Fault = "FAULT code=%d(sched.FaultCode) task=%d(sched.FaultTask) got=%d(sched.FaultGot) exp=%d(sched.FaultExp) SP=%d(sched.FaultSP) FP=%d(sched.FaultFP) \n";
+sched.TypeRuntime = argument2;
+sched.ModeAct = 1;
+</objects>
+<code>
+.Preprocessor
+@@TARGET_MACROS@@
+#define CONTEXT_SWITCH_MSEC argument0
+#define IO_PERIOD_MS        argument1
+#define STACK_SIZE        argument6
+#define STACK_CANARY       99
+#define ERR_STACK_HIGH      6
+#define ERR_CANARY          9
+#define ERR_CTX_SP_LOW     10
+#define ERR_CTX_SP_HIGH    11
+#define ERR_CTX_FP         12
+#define ERR_CTX_PC         13
+#define ERR_PREEMPT        14
+#define ERR_SELF           17
+#define ERR_TASK_LIMIT     18
+#define ERR_TASK_PRIO      19
+#define MAX_TASKS           8
+#define SCAN_SLOT           8
+#define TURBO_WDG_MSEC     argument3      /* scan budget of the Turbo mode, ms (runtime value: sched.TurboWdg, 0 = no watchdog) */
+#define ERR_HANG           20
+#define EV_TO_RTOS          1
+#define EV_TO_TURBO         2
+#define EV_HANG             3
+#define EV_HANG_END         4
+#define EV_HANG_CLEAR       5
+#define EV_OVERLOAD         6
+#define TURBO_HOLD_MSEC  argument4      /* after an overload without a culprit the RTOS stays at least this long, ms (runtime: sched.TurboHold) */
+#define TURBO_BLAME_PCT    argument5      /* a task is blamed if it has been running for at least this percent of the budget (runtime: sched.BlamePct) */
+#define REGISTER_TASK(period, prio, label) MOVI R0 1; MOVI R13 period; MOVI R16 prio; ADDRL CNXT @LabelAddress(label); CALL AddTask
+#define TSTART(slot) MOVI R0 slot; CALL StatBegin
+#define TEND(slot)   MOVI R0 slot; CALL StatEnd
+      // PASSARGUMENTS(a, b, c...): pushes every argument onto the stack, in the given order.
+      // Any number of arguments is allowed, also none. Each one is loaded with LDRI (32 bit).
+#define PASSARGUMENTS(args...) LDRI R1 args; PUSH R1
+      // POPARGUMENTS(a, b, c...): removes the same arguments from the stack after the call (RET does not do it).
+#define POPARGUMENTS(args...) POP R1
+#define PASSOUTADDRS(args...) ADDRL R1 args; PUSH R1
+#define POPOUTADDRS(args...) POP R1
+
+%DINAMIC_DEFINES%
+.EndPreprocessor
+.Program
+RWCNTX RDCD                             R0;
+JISBIT R0 0                    Taskmanager;
+JISBIT R0 1                    SaveContext;
+CALL InitialManager;
+JMPI Taskmanager;
+NOP 0;
+
+SaveContext:
+LDRI    R0                         sched.ModeAct;
+JFLSE   R0                      TurboHangRecover;   /* the Turbo scan budget (R31) has expired */
+LDRI    R0                  sched.CurrentContext;
+JTRUE   R0                            SaveCtxSet;
+MOVI    R5                                    0;
+MOVI    R6                                    0;
+MOVI    R7                           ERR_PREEMPT;
+JMPI                                         Fault;
+SaveCtxSet:
+RWCNTX     WRITE                sched.CurrentContext;
+RWCNTX     WRCD                                    2;
+LDRI    R0                        sched.Preempt;
+ADDI    R0                                   1;
+SDRI    R0                        sched.Preempt;
+LDRI    R3                  sched.CurrentContext;
+CALL    VerifyFrame;
+LDR     R0         R3   @SymbolAddress(PC);
+ADDRL   R1               @LabelAddress(redrobmarg);
+JGRE    R0         R1                  SavePcOk;
+MOV     R5                                    R0;
+MOV     R6                                    R1;
+MOVI    R7                           ERR_PREEMPT;
+JMPI                                         Fault;
+SavePcOk:
+JMPI                                      Taskmanager;
+NOP 0;
+
+
+/* VM speed calibration */
+NOP 0;
+
+InitialManager:
+MOV   R0                                 R28;
+SDRI  R0                     system.AddrTime;
+ADDRL R0           @LabelAddress(redrobmarg);
+MOV   R29                                 R0;
+MOVI  R31                                 -1;
+MOV   R28                                  SP;
+SUBI  R28                                  64;
+MOVI  R0                                   0;
+SDRI  R0                       sched.TaskCount;
+REGISTER_TASK(IO_PERIOD_MS, 0, IO_Scan_)
+%ADDTASK%
+LDRI  R0                       sched.TaskCount;
+MOVI  R1                                     1;
+JNEQL R0         R1                    HaveTasks;
+REGISTER_TASK(0, 3, ImplicitMain)
+HaveTasks:
+MOV   R0                                 R28;
+SDRI  R0                         sched.SysSP;
+/* the context that restarts the Turbo scan: PC = Scan_IN, SP = FP = the Turbo stack, the rest 0.
+   RWCNTX READ of it starts a new watchdog interval (the quantum timer is reset by every context load) */
+ADDRL R3                    @SymbolAddress(sched.Kick);
+ADDRL R1                      @LabelAddress(Scan_IN);
+SDR   R3         R1             @SymbolAddress(PC);
+SDR   R3         R0             @SymbolAddress(SP);
+SDR   R3         R0             @SymbolAddress(LP);
+SDR   R3         R0             @SymbolAddress(FP);
+SDRI  R3                           sched.KickPtr;
+MOVI  R1                           TURBO_WDG_MSEC;
+SDWI  R1                         sched.TurboWdg;
+MOVI  R1                           TURBO_HOLD_MSEC;
+SDWI  R1                         sched.TurboHold;
+MOVI  R1                           TURBO_BLAME_PCT;
+SDWI  R1                         sched.BlamePct;
+LDRI  R0                       sched.TaskCount;
+SDRI  R0                           sched.Item;
+CALL  SelfTest;
+LDRI    R1                   system.AddrTime;
+LDPHY   R1         R1;
+SDRI  R1                         sched.RtosSince;
+ADDI  R1                                   50;
+SDRI  R1                          sched.Quiet;
+CALL  WinReset;
+MOVI  R31                 CONTEXT_SWITCH_MSEC;
+RET;
+NOP 0;
+
+AddTask:
+LDRI    R7                       sched.TaskCount;
+MOVI    R6                                MAX_TASKS;
+JGRE    R6         R7                        AtCount;
+MOV     R5                                      R7;
+MOVI    R7                            ERR_TASK_LIMIT;
+JMPI                                         Fault;
+AtCount:
+MOV     R5                                     R16;
+MOVI    R6                                      7;
+JGEQ    R6         R5                        AtPrio;
+MOVI    R7                            ERR_TASK_PRIO;
+JMPI                                         Fault;
+AtPrio:
+LDRI    R6                            sched.LowPrio;
+JGEQ    R6         R5                      AtLowOk;
+SDRI    R5                            sched.LowPrio;   /* the lowest priority in use (the isolated task goes there) */
+AtLowOk:
+MULI    R7                                      4;
+ADDRL   R6           @SymbolAddress(sched.tasks);
+ADD     R7         R7                          R6;
+SDR     R7                                    R28;
+
+PUSH                                          R28;
+SUBI    R28                         @size(RtThread);
+
+SDR     R28  R0   @SymbolAddress(RtThread.IsActive);
+SDR     R28  R13    @SymbolAddress(RtThread.Period);
+SDR     R28  R16  @SymbolAddress(RtThread.Priority);
+SDR     R28  CNXT   @SymbolAddress(RtThread.Entry);
+MOVI    R2                                      0;
+JTRUE   R13                                AddBusy;
+MOVI    R2                                      1;
+AddBusy:
+SDR     R28  R2      @SymbolAddress(RtThread.Busy);
+MOVI    R2                                      0;
+SDR     R28  R2     @SymbolAddress(RtThread.Fresh);
+LDRI    R1                        system.AddrTime;
+LDPHY   R1   R1                                 ;
+SDR     R28  R1       @SymbolAddress(RtThread.Time);
+
+ADDI    R28      @SymbolAddress(RtThread.Stack.R);
+SDR     R28      CNXT        @SymbolAddress(PC);
+SDR     R28      CNXT      @SymbolAddress(CNXT);
+POP     R7;
+SUBI    R7                        @size(RtThread);
+SDR     R28      R7          @SymbolAddress(FP);
+SDR     R28      R7          @SymbolAddress(LP);
+SDR     R28      R7          @SymbolAddress(SP);
+LDRI    R15                    sched.TaskCount;
+ADDI    R15                                   1;
+SDRI    R15                    sched.TaskCount;
+SUBI    R7                           STACK_SIZE;
+MOV     R28                                  R7;
+MOVI    R20                        STACK_CANARY;
+SDR     R28                                 R20;
+RET;
+
+/* ===================================================================== */
+/*        HYBRID SCHEDULER: CHOOSING BETWEEN TURBOMODE AND RTOS           */
+/* ===================================================================== */
+NOP 0;
+
+/* ======== TaskManager: RTOS (priorities) / hand-off to the Turbo scan ======== */
+Taskmanager:
+LDRI    R0                          sched.HangTask;
+JFLSE   R0                              NoHangChk;
+LDWI    R0                          sched.HangClear;
+JFLSE   R0                              NoHangChk;
+CALL                                    HangAbort;      /* the isolated task is cleared by the command */
+NoHangChk:
+LDRI    R0                           sched.ModeAct;
+MOVI    R7                                     1;
+JNEQL   R0         R7                    RelInit;   /* 2 = the started tasks are already finishing */
+LDRI    R0                          sched.HangTask;
+JTRUE   R0                               RelInit;   /* Turbo is locked out while a hang is active */
+LDRI    R0                          sched.HoldUntil;
+JFLSE   R0                                NoHold;
+LDRI    R1                   system.AddrTime;
+LDPHY   R1         R1;
+JGRE    R0         R1                    RelInit;   /* the hold-off after an overload is not over */
+MOVI    R0                                      0;
+SDRI    R0                          sched.HoldUntil;
+NoHold:
+LDWI    R0                       sched.TypeRuntime;
+JTRUE   R0                               RelInit;
+/* Turbo request: latch the "finishing" state, it cannot be cancelled afterwards */
+MOVI    R0                                    2;
+SDRI    R0                              sched.ModeAct;
+LDRI    R1                   system.AddrTime;
+LDPHY   R1         R1;
+SDRI    R1                          sched.ReqTime;
+RelInit:
+LDRI    R1                   system.AddrTime;
+LDPHY   R1         R1;
+MOVI    R2                                    0;
+MOVI    R4                                    0;
+MOVI    R13                               30000;
+MOVI    R14                                  -1;
+ADDRL   R3           @SymbolAddress(sched.tasks);
+RelLoop:
+LDR     R15        R3                         0;
+SUBI    R15                         @size(RtThread);
+LDR     R5         R15   @SymbolAddress(RtThread.IsActive);
+JFLSE   R5                              RelNext;
+
+LDR     R6         R15   @SymbolAddress(RtThread.Period);
+JFLSE   R6                           RelChkBusy;
+LDRI    R0                              sched.ModeAct;
+MOVI    R7                                    1;
+JNEQL   R0         R7                RelChkBusy;   /* finishing before Turbo: no new releases */
+
+LDR     R7         R15   @SymbolAddress(RtThread.Time);
+SUB     R0         R1                         R7;
+JGEQ    R0         R6                     RelDue;
+JMPI                                 RelChkBusy;
+
+RelDue:
+ADD     R7         R7                         R6;
+SDR     R15        R7   @SymbolAddress(RtThread.Rel);
+SUB     R0         R1                         R7;
+JGEQ    R0         R6                    RelLate;
+SDR     R15        R7   @SymbolAddress(RtThread.Time);
+JMPI                                    RelBusy;
+RelLate:
+SDR     R15        R1   @SymbolAddress(RtThread.Time);
+
+RelBusy:
+LDR     R5         R15   @SymbolAddress(RtThread.Busy);
+JFLSE   R5                             RelStart;
+ADDRL   R0           @SymbolAddress(sched.over);
+ADD     R0         R0                         R4;
+LDR     R5         R0                         0;
+ADDI    R5                                    1;
+SDR     R0         R5                         0;
+LDRI    R5                              sched.Viol;
+ADDI    R5                                    1;
+SDRI    R5                              sched.Viol;
+JMPI                                 RelChkPrio;
+
+RelStart:
+MOVI    R5                                    1;
+SDR     R15        R5   @SymbolAddress(RtThread.Busy);
+SDR     R15        R5   @SymbolAddress(RtThread.Fresh);
+JMPI                                 RelChkPrio;
+
+RelChkBusy:
+LDR     R5         R15   @SymbolAddress(RtThread.Busy);
+JFLSE   R5                              RelNext;
+
+RelChkPrio:
+LDR     R0         R15   @SymbolAddress(RtThread.Priority);
+JGRE    R13        R0                  RelBetter;
+JMPI                                     RelNext;
+RelBetter:
+MOV     R13                                  R0;
+MOV     R14                                  R2;
+
+RelNext:
+ADDI    R3                                    4;
+ADDI    R4                                    4;
+ADDI    R2                                    1;
+LDRI    R0                   sched.TaskCount;
+JNEQL   R2         R0                   RelLoop;
+
+MOVI    R0                                30000;
+JNEQL   R13        R0                 HasWork;
+LDRI    R0                              sched.ModeAct;
+MOVI    R5                                    2;
+JNEQL   R0         R5                Taskmanager;
+JMPI                                  EnterTurbo;
+
+HasWork:
+MOVI    R0                                    1;
+JGRE    R0         R13              FastSelect;
+
+MOV     R7                                  R13;
+LDRI    R4                   sched.TaskCount;
+MOV     R6                                   R7;
+MULI    R6                                    4;
+ADDRL   R0           @SymbolAddress(sched.rot);
+ADD     R6         R6                         R0;
+LDR     R2         R6                         0;
+MOVI    R5                                    0;
+P2Loop:
+ADDI    R2                                    1;
+JGRE    R4         R2                    P2Idx;
+MOVI    R2                                    0;
+P2Idx:
+MOV     R0                                   R2;
+MULI    R0                                    4;
+ADDRL   R3           @SymbolAddress(sched.tasks);
+ADD     R0         R0                         R3;
+LDR     R15        R0                         0;
+SUBI    R15                         @size(RtThread);
+LDR     R0         R15   @SymbolAddress(RtThread.IsActive);
+JFLSE   R0                               P2Next;
+LDR     R0         R15   @SymbolAddress(RtThread.Busy);
+JFLSE   R0                               P2Next;
+LDR     R0         R15   @SymbolAddress(RtThread.Priority);
+JNEQL   R0         R7                    P2Next;
+JMPI                                    P2Found;
+P2Next:
+ADDI    R5                                    1;
+JNEQL   R5         R4                    P2Loop;
+JMPI                                Taskmanager;
+
+P2Found:
+SDR     R6         R2                         0;
+MOV     R6                                   R2;
+JMPI                                  DoSwitch;
+
+FastSelect:
+MOV     R6                                  R14;
+
+DoSwitch:
+SDRI    R6                          sched.Item;
+MOV     R4                                   R6;
+MULI    R4                                    4;
+ADDRL   R3           @SymbolAddress(sched.tasks);
+ADD     R0         R4                         R3;
+LDR     R15        R0                         0;
+SUBI    R15                         @size(RtThread);
+LDR     R0         R15   @SymbolAddress(RtThread.Fresh);
+JFLSE   R0                              StartCtx;
+MOVI    R0                                    0;
+SDR     R15        R0   @SymbolAddress(RtThread.Fresh);
+ADDRL   R3           @SymbolAddress(sched.starts);
+ADD     R3         R3                         R4;
+LDR     R0         R3                         0;
+ADDI    R0                                    1;
+SDR     R3         R0                         0;
+LDRI    R0                         sched.Quiet;
+JGRE    R0         R1                   StartCtx;
+LDR     R0         R15   @SymbolAddress(RtThread.Rel);
+SUB     R0         R1                         R0;
+ADDRL   R3           @SymbolAddress(sched.latmax);
+ADD     R3         R3                         R4;
+LDR     R5         R3                         0;
+JGEQ    R5         R0                   StartCtx;
+SDR     R3         R0                         0;
+
+StartCtx:
+ADDI     R15               @SymbolAddress(RtThread.Stack.R);
+SDRI     R15                        sched.CurrentContext;
+LDRI     R0                                   sched.Switch;
+ADDI     R0                                              1;
+SDRI     R0                                   sched.Switch;
+MOV      R3                                           R15;
+CALL                                          VerifyFrame;
+
+RWCNTX   READ                       sched.CurrentContext;
+NOP 0;
+
+/* Reset the state of all tasks on a hot switch from TurboMode to RTOS */
+
+ResetRtosState:
+LDRI    R1                    system.AddrTime;
+LDPHY   R1         R1;
+MOVI    R2                                    0;
+ADDRL   R3           @SymbolAddress(sched.tasks);
+RstLoop:
+LDRI    R0                          sched.SkipTask;
+JFLSE   R0                               RstDoIt;
+JNEQL   R2         R0                    RstDoIt;
+JMPI                                     RstSkip;       /* the task that was interrupted keeps its context */
+RstDoIt:
+LDR     R4         R3                         0;
+SUBI    R4                         @size(RtThread);
+LDR     R5         R4   @SymbolAddress(RtThread.Period);
+MOVI    R6                                    0;
+JTRUE   R5                           RstNotBg;
+MOVI    R6                                    1;   /* background tasks start as Busy=1 */
+RstNotBg:
+SDR     R4         R6   @SymbolAddress(RtThread.Busy);
+MOVI    R6                                    0;
+SDR     R4         R6   @SymbolAddress(RtThread.Fresh);
+SDR     R4         R1   @SymbolAddress(RtThread.Time);
+MOV     R5                                   R4;
+ADDI    R5          @SymbolAddress(RtThread.Stack.R);
+LDR     R6         R5      @SymbolAddress(CNXT);
+SDR     R5         R6        @SymbolAddress(PC);
+SDR     R5         R4        @SymbolAddress(SP);
+SDR     R5         R4        @SymbolAddress(FP);
+SDR     R5         R4        @SymbolAddress(LP);
+RstSkip:
+ADDI    R3                                    4;
+ADDI    R2                                    1;
+LDRI    R0                   sched.TaskCount;
+JNEQL   R2         R0                   RstLoop;
+RET;
+
+/* Universal exit of a periodic task: branches on sched.TypeRuntime and WasTurbo */
+/* ---------- Turbo scan, measurements and ports (kernel, atomic: up to redrobmarg) ---------- */
+
+/* ---- measurements (called from tasks, executed atomically) ---- */
+/* R0 = slot. n++, gapmax from the previous start, begin = now */
+
+/* ======== statistics: slot 0 = I/O task, 1..n = user tasks, n+1 = whole Turbo scan ======== */
+StatBeginCur:
+LDRI    R0                            sched.Item;
+StatBegin:
+MOV     R1                                   R0;
+MULI    R1                                    4;
+LDRI    R2                   system.AddrTime;
+LDPHY   R2         R2;
+ADDRL   R3            @SymbolAddress(sched.n);
+ADD     R3         R3                        R1;
+LDR     R4         R3                         0;
+ADDI    R4                                    1;
+SDR     R3         R4                         0;
+ADDRL   R3         @SymbolAddress(sched.last);
+ADD     R3         R3                        R1;
+LDR     R4         R3                         0;
+SDR     R3         R2                         0;
+JFLSE   R4                              SbBegin;
+SUB     R4         R2                        R4;
+ADDRL   R3       @SymbolAddress(sched.gapmax);
+ADD     R3         R3                        R1;
+LDR     R5         R3                         0;
+JGEQ    R5         R4                   SbBegin;
+SDR     R3         R4                         0;
+SbBegin:
+ADDRL   R3        @SymbolAddress(sched.begin);
+ADD     R3         R3                        R1;
+SDR     R3         R2                         0;
+RET;
+
+/* R0 = slot. runmax by run duration (if begin was not reset by the window) */
+StatEnd:
+MOV     R1                                   R0;
+MULI    R1                                    4;
+LDRI    R2                   system.AddrTime;
+LDPHY   R2         R2;
+ADDRL   R3        @SymbolAddress(sched.begin);
+ADD     R3         R3                        R1;
+LDR     R4         R3                         0;
+JFLSE   R4                                SeOut;
+MOVI    R5                                    0;
+SDR     R3         R5                         0;
+SUB     R4         R2                        R4;
+ADDRL   R3       @SymbolAddress(sched.runmax);
+ADD     R3         R3                        R1;
+LDR     R5         R3                         0;
+JGEQ    R5         R4                       SeOut;
+SDR     R3         R4                         0;
+SeOut:
+RET;
+
+/* R0 = slot, R1 = units of work */
+
+WinReset:
+MOVI    R0                                    0;
+MOVI    R2                                   36;   /* 4 arrays x 9 slots: n, gapmax, runmax, last; begin stays */
+ADDRL   R3            @SymbolAddress(sched.n);
+WrClr:
+SDR     R3         R0                         0;
+ADDI    R3                                    4;
+SUBI    R2                                    1;
+JTRUE   R2                                WrClr;
+LDRI    R1                   system.AddrTime;
+LDPHY   R1         R1;
+SDRI    R1                       sched.StatStart;
+RET;
+
+StatPoll:
+LDWI    R0                    sched.ResetStat;
+JFLSE   R0                               SpOut;
+MOVI    R0                                    0;
+SDWI    R0                    sched.ResetStat;
+CALL                                   WinReset;
+SpOut:
+RET;
+
+/* ======== ports: the target code (slots) is shared by both modes ======== */
+ReadPorts:
+MOVI    R2                                    1;
+@@SCAN_IN@@
+RET;
+
+WritePorts:
+@@SCAN_OUT@@
+RET;
+
+/* ======== Turbo: all started tasks are finished, scheduler hands over ======== */
+EnterTurbo:
+LDWI    R0                          sched.TurboWdg;
+MOV     R31                                   R0;
+JTRUE   R0                               EtWdgOn;
+MOVI    R31                                  -1;      /* the watchdog is off */
+EtWdgOn:
+LDRI    SP                           sched.SysSP;
+MOV     FP                                    SP;
+MOVI    R0                                    0;
+SDRI    R0                         sched.ModeAct;
+LDRI    R1                   system.AddrTime;
+LDPHY   R1         R1;
+LDRI    R0                       sched.ReqTime;
+SUB     R0         R1                        R0;
+SDRI    R0                          sched.Drain;
+LDRI    R2                       sched.DrainMax;
+JGEQ    R2         R0                     EtCnt;
+SDRI    R0                       sched.DrainMax;
+EtCnt:
+LDRI    R0                       sched.ToTurbo;
+ADDI    R0                                    1;
+SDRI    R0                       sched.ToTurbo;
+CALL                                   WinReset;
+LDRI    R1                   system.AddrTime;
+LDPHY   R1         R1;
+SDRI    R1                         sched.TurboSince;
+LDRI    R0                         sched.RtosSince;
+SUB     R0         R1                         R0;
+SDRI    R0                            sched.RtosMs;
+LDRI    R0                              sched.Viol;
+LDRI    R2                          sched.ViolBase;
+SUB     R0         R0                         R2;
+SDRI    R0                          sched.RtosViol;
+MOVI    R0                              EV_TO_TURBO;
+MOVI    R1                                      0;
+LDRI    R2                            sched.Drain;
+CALL                                     LogEvent;
+RWCNTX  READ                          sched.KickPtr;    /* the scan budget counts from here; goes to Scan_IN */
+
+/* Turbo scan: Scan_IN -> task 1 -> ... -> task n -> Scan_OU -> Scan_IN, the scheduler is not used */
+Scan_IN:
+TSTART(SCAN_SLOT)
+CALL                                  ReadPorts;
+MOVI    R0                                    0;
+SDRI    R0                       sched.TurboIdx;
+JMPI                                 TurboNext;
+
+Scan_OU:
+TSTART(0)
+CALL                                 WritePorts;
+TEND(0)
+ADDRL   R3                    @SymbolAddress(sched.begin);
+LDR     R0         R3                            32;   /* the start of this scan (slot SCAN_SLOT) */
+JFLSE   R0                                  ScNoMax;
+LDRI    R1                   system.AddrTime;
+LDPHY   R1         R1;
+SUB     R0         R1                            R0;
+LDRI    R2                         sched.ScanMaxAll;
+JGEQ    R2         R0                       ScNoMax;
+SDRI    R0                         sched.ScanMaxAll;   /* the longest scan since the start, not cleared with the window */
+ScNoMax:
+TEND(SCAN_SLOT)
+CALL                                   StatPoll;
+LDRI    R0                       sched.Scans;
+ADDI    R0                                    1;
+SDRI    R0                       sched.Scans;
+LDWI    R0                    sched.TypeRuntime;
+JFLSE   R0                               ScanKick;      /* a new scan: the context load reloads the watchdog */
+/* request for RTOS: periods count again from now, contexts return to their entry points */
+LDRI    R1                   system.AddrTime;
+LDPHY   R1         R1;
+LDRI    R0                         sched.TurboSince;
+SUB     R0         R1                         R0;
+SDRI    R0                            sched.TurboMs;
+SDRI    R1                         sched.RtosSince;
+LDRI    R0                              sched.Viol;
+SDRI    R0                          sched.ViolBase;
+MOVI    R0                               EV_TO_RTOS;
+MOVI    R1                                      0;
+LDRI    R2                            sched.TurboMs;
+CALL                                     LogEvent;
+CALL                             ResetRtosState;
+MOVI    R0                                    1;
+SDRI    R0                         sched.ModeAct;
+MOVI    R31                 CONTEXT_SWITCH_MSEC;
+LDRI    R0                       sched.ToRtos;
+ADDI    R0                                    1;
+SDRI    R0                       sched.ToRtos;
+CALL                                   WinReset;
+JMPI                                Taskmanager;
+
+
+ScanKick:
+RWCNTX  READ                          sched.KickPtr;
+
+/* ======== Turbo watchdog: the quantum timer (R31) has expired while the Turbo scan runs ======== */
+/* The task that was running (sched.Item) is blamed: its registers go to its own context area, the used part of the
+   Turbo stack is moved to its private stack, it becomes a background task of the lowest priority, the RTOS takes over.
+   Turbo is locked out until the task ends (TaskEnd -> HangEnd) or is cleared (sched.HangClear). */
+TurboHangRecover:
+LDRI    R5                              sched.Item;
+LDRI    R0                           sched.TaskCount;
+JGEQ    R5         R0                        ThFault;   /* a task index outside the table */
+JFLSE   R5                                   ThFault;   /* the I/O task never runs in Turbo */
+LDRI    R0                            sched.HangTask;
+JTRUE   R0                                   ThFault;   /* a hang is already active: cannot be */
+SDRI    R5                            sched.SkipTask;
+/* who is to blame: the task that has been running for BlamePct percent of the budget or more. If the scan is slow as
+   a whole (a sum of well-behaved tasks) nobody is isolated: the RTOS takes over and Turbo waits for TurboHold ms */
+MOV     R0                                       R5;
+MULI    R0                                        4;
+ADDRL   R3                    @SymbolAddress(sched.begin);
+ADD     R3         R3                            R0;
+LDR     R2         R3                             0;   /* the start of its run, 0 = it is not running */
+JFLSE   R2                               ThInnocent;
+LDRI    R1                   system.AddrTime;
+LDPHY   R1         R1;
+SUB     R2         R1                            R2;
+MULI    R2                                      100;
+LDWI    R0                          sched.TurboWdg;
+LDWI    R6                          sched.BlamePct;
+MUL     R0         R0                            R6;
+JGRE    R0         R2                    ThInnocent;
+SDRI    R5                            sched.HangTask;   /* the culprit */
+ThInnocent:
+/* the scan that the watchdog cut also counts for the longest scan */
+ADDRL   R3                    @SymbolAddress(sched.begin);
+LDR     R0         R3                            32;
+JFLSE   R0                                 ThNoMax;
+LDRI    R1                   system.AddrTime;
+LDPHY   R1         R1;
+SUB     R0         R1                            R0;
+LDRI    R2                         sched.ScanMaxAll;
+JGEQ    R2         R0                       ThNoMax;
+SDRI    R0                         sched.ScanMaxAll;
+ThNoMax:
+MOV     R0                                       R5;
+MULI    R0                                        4;
+ADDRL   R3                  @SymbolAddress(sched.tasks);
+ADD     R3         R3                            R0;
+LDR     R4         R3                             0;
+SUBI    R4                             @size(RtThread);   /* R4 = the descriptor of the task = the initial SP of its stack */
+MOV     R3                                       R4;
+ADDI    R3                @SymbolAddress(RtThread.Stack.R);   /* R3 = the context area of the task */
+SDRI    R3                      sched.CurrentContext;
+RWCNTX  WRITE                   sched.CurrentContext;
+RWCNTX  WRCD                                      2;
+LDRI    R0                            sched.Preempt;
+ADDI    R0                                        1;
+SDRI    R0                            sched.Preempt;
+LDR     R0         R3            @SymbolAddress(SP);   /* SP of the interrupted code */
+LDRI    R1                             sched.SysSP;   /* the base of the Turbo stack */
+JGRE    R0         R1                      ThRestart;   /* SP above the base: unexpected, restart the task */
+SUB     R2         R1                            R0;   /* used bytes */
+MOVI    R6                           STACK_SIZE;
+SUBI    R6                                     16;
+JGRE    R2         R6                      ThRestart;   /* too deep to move */
+SUB     R6         R4                            R1;   /* the shift of the stack = descriptor - Turbo stack base */
+MOV     R7                                       R0;
+MOV     R1                                       R2;
+SHRI    R1                                    0   2;   /* dwords */
+ThCopy:
+JFLSE   R1                              ThCopyDone;
+LDR     R5         R7                             0;
+ADD     R0         R7                            R6;
+SDR     R0         R5                             0;
+ADDI    R7                                        4;
+SUBI    R1                                        1;
+JMPI                                         ThCopy;
+ThCopyDone:
+/* every CALL left a frame: [saved FP][return address]. The saved FP values are absolute addresses of the Turbo stack,
+   they are moved too: the chain starts at the FP of the interrupted code and ends at the base of the stack */
+LDR     R0         R3            @SymbolAddress(FP);
+LDRI    R1                             sched.SysSP;
+LDR     R15        R3            @SymbolAddress(SP);
+MOVI    R13                                      24;
+ThChain:
+JGRE    R0         R1                   ThChainDone;   /* above the base: nothing to move */
+SUB     R2         R1                            R0;
+JFLSE   R2                              ThChainDone;   /* FP = the base: no frame */
+JGRE    R15        R0                   ThChainDone;   /* FP below SP: damaged chain, leave it */
+JFLSE   R13                             ThChainDone;
+SUBI    R13                                      1;
+ADD     R5         R0                            R6;   /* the frame in the moved copy */
+LDR     R7         R5                             0;   /* its saved FP, the old address */
+JGRE    R7         R1                      ThChainNx;
+ADD     R2         R7                            R6;
+SDR     R5         R2                             0;
+ThChainNx:
+MOV     R0                                       R7;
+JMPI                                       ThChain;
+ThChainDone:
+LDR     R0         R3            @SymbolAddress(SP);
+ADD     R0         R0                            R6;
+SDR     R3         R0            @SymbolAddress(SP);
+SDR     R3         R0            @SymbolAddress(LP);
+LDR     R0         R3            @SymbolAddress(FP);
+JGRE    R0         R1                      ThFpSet;
+ADD     R0         R0                            R6;   /* FP inside the Turbo stack moves with it */
+ThFpSet:
+SDR     R3         R0            @SymbolAddress(FP);
+JMPI                                       ThCommon;
+ThRestart:
+LDR     R0         R4      @SymbolAddress(RtThread.Entry);
+SDR     R3         R0            @SymbolAddress(PC);
+SDR     R3         R4            @SymbolAddress(SP);
+SDR     R3         R4            @SymbolAddress(LP);
+SDR     R3         R4            @SymbolAddress(FP);
+ThCommon:
+LDR     R0         R4      @SymbolAddress(RtThread.Entry);
+SDR     R3         R0          @SymbolAddress(CNXT);   /* the next start of the task begins at its entry */
+CALL                                     VerifyFrame;   /* canary and SP bounds of the moved context */
+LDRI    R0                            sched.HangTask;
+JFLSE   R0                              ThOverload;   /* nobody to isolate */
+LDR     R0         R4    @SymbolAddress(RtThread.Priority);
+SDRI    R0                            sched.HangPrio;
+LDR     R0         R4      @SymbolAddress(RtThread.Period);
+SDRI    R0                          sched.HangPeriod;
+LDRI    R0                              sched.LowPrio;
+SDR     R4         R0    @SymbolAddress(RtThread.Priority);   /* the lowest priority in use: it shares the CPU with the background tasks */
+MOVI    R0                                        0;
+SDR     R4         R0      @SymbolAddress(RtThread.Period);
+SDR     R4         R0       @SymbolAddress(RtThread.Fresh);
+MOVI    R0                                        1;
+SDR     R4         R0        @SymbolAddress(RtThread.Busy);
+LDRI    R1                   system.AddrTime;
+LDPHY   R1         R1;
+SDRI    R1                            sched.HangStart;
+LDRI    R0                           sched.TurboSince;
+SUB     R0         R1                            R0;
+SDRI    R0                              sched.TurboMs;
+SDRI    R1                            sched.RtosSince;
+LDRI    R0                            sched.HangCount;
+ADDI    R0                                        1;
+SDRI    R0                            sched.HangCount;
+MOVI    R0                                  EV_HANG;
+LDRI    R1                            sched.HangTask;
+LDWI    R2                            sched.TurboWdg;
+CALL                                     LogEvent;
+JMPI                                       ThToRtos;
+ThOverload:
+MOVI    R0                                        1;
+SDR     R4         R0        @SymbolAddress(RtThread.Busy);   /* the task finishes its job in the RTOS at its own priority */
+MOVI    R0                                        0;
+SDR     R4         R0       @SymbolAddress(RtThread.Fresh);
+LDRI    R1                   system.AddrTime;
+LDPHY   R1         R1;
+SDR     R4         R1        @SymbolAddress(RtThread.Time);
+LDWI    R0                           sched.TurboHold;
+ADD     R0         R0                            R1;
+SDRI    R0                          sched.HoldUntil;
+LDRI    R0                           sched.TurboSince;
+SUB     R0         R1                            R0;
+SDRI    R0                              sched.TurboMs;
+SDRI    R1                            sched.RtosSince;
+LDRI    R0                      sched.OverloadCount;
+ADDI    R0                                        1;
+SDRI    R0                      sched.OverloadCount;
+MOVI    R0                               EV_OVERLOAD;
+LDRI    R1                            sched.SkipTask;
+LDWI    R2                            sched.TurboWdg;
+CALL                                     LogEvent;
+ThToRtos:
+LDRI    R0                              sched.Viol;
+SDRI    R0                          sched.ViolBase;
+CALL                               ResetRtosState;      /* the other tasks start from their entries, periods count from now */
+MOVI    R0                                        0;
+SDRI    R0                            sched.SkipTask;
+MOVI    R0                                        1;
+SDRI    R0                           sched.ModeAct;
+MOVI    R31                       CONTEXT_SWITCH_MSEC;
+LDRI    R0                             sched.ToRtos;
+ADDI    R0                                        1;
+SDRI    R0                             sched.ToRtos;
+CALL                                     WinReset;
+JMPI                                  Taskmanager;
+ThFault:
+MOV     R5                                       R5;
+MOVI    R6                                        0;
+MOVI    R7                                 ERR_HANG;
+JMPI                                         Fault;
+
+/* ======== the isolated task has finished: its priority and period come back (called by TaskEnd) ======== */
+HangEnd:
+LDRI    R0                            sched.HangTask;
+MULI    R0                                        4;
+ADDRL   R3                  @SymbolAddress(sched.tasks);
+ADD     R3         R3                            R0;
+LDR     R4         R3                             0;
+SUBI    R4                             @size(RtThread);
+LDRI    R0                            sched.HangPrio;
+SDR     R4         R0    @SymbolAddress(RtThread.Priority);
+LDRI    R0                          sched.HangPeriod;
+SDR     R4         R0      @SymbolAddress(RtThread.Period);
+LDRI    R1                   system.AddrTime;
+LDPHY   R1         R1;
+LDRI    R0                           sched.HangStart;
+SUB     R2         R1                            R0;
+SDRI    R2                              sched.HangMs;
+MOVI    R0                              EV_HANG_END;
+LDRI    R1                            sched.HangTask;
+CALL                                     LogEvent;
+MOVI    R0                                        0;
+SDRI    R0                            sched.HangTask;
+RET;
+
+/* ======== sched.HangClear = 1: the isolated task is aborted, it starts again from its entry ======== */
+HangAbort:
+LDRI    R0                            sched.HangTask;
+MULI    R0                                        4;
+ADDRL   R3                  @SymbolAddress(sched.tasks);
+ADD     R3         R3                            R0;
+LDR     R4         R3                             0;
+SUBI    R4                             @size(RtThread);
+LDRI    R0                            sched.HangPrio;
+SDR     R4         R0    @SymbolAddress(RtThread.Priority);
+LDRI    R0                          sched.HangPeriod;
+SDR     R4         R0      @SymbolAddress(RtThread.Period);
+MOVI    R1                                        0;
+JTRUE   R0                               HaBusySet;
+MOVI    R1                                        1;   /* a background task is ready at once */
+HaBusySet:
+SDR     R4         R1        @SymbolAddress(RtThread.Busy);
+MOVI    R1                                        0;
+SDR     R4         R1       @SymbolAddress(RtThread.Fresh);
+MOV     R5                                       R4;
+ADDI    R5                @SymbolAddress(RtThread.Stack.R);
+LDR     R6         R4      @SymbolAddress(RtThread.Entry);
+SDR     R5         R6            @SymbolAddress(PC);
+SDR     R5         R6          @SymbolAddress(CNXT);
+SDR     R5         R4            @SymbolAddress(SP);
+SDR     R5         R4            @SymbolAddress(LP);
+SDR     R5         R4            @SymbolAddress(FP);
+LDRI    R1                   system.AddrTime;
+LDPHY   R1         R1;
+SDR     R4         R1        @SymbolAddress(RtThread.Time);
+LDRI    R0                           sched.HangStart;
+SUB     R2         R1                            R0;
+SDRI    R2                              sched.HangMs;
+MOVI    R0                            EV_HANG_CLEAR;
+LDRI    R1                            sched.HangTask;
+CALL                                     LogEvent;
+MOVI    R0                                        0;
+SDRI    R0                            sched.HangTask;
+SDWI    R0                           sched.HangClear;
+RET;
+
+/* ======== event history: a ring of 8 records (time, kind*65536 + task, value) ======== */
+/* R0 = kind, R1 = task, R2 = value */
+LogEvent:
+LDRI    R3                              sched.EvIdx;
+MOV     R4                                       R3;
+ANDI    R4                          0              7;
+MULI    R4                                       12;
+ADDRL   R5                     @SymbolAddress(sched.ev);
+ADD     R5         R5                            R4;
+SHLI    R0                          0             16;
+OR      R0         R0                            R1;
+LDRI    R6                   system.AddrTime;
+LDPHY   R6         R6;
+SDR     R5         R6                             0;
+SDR     R5         R0                             4;
+SDR     R5         R2                             8;
+ADDI    R3                                        1;
+SDRI    R3                              sched.EvIdx;
+RET;
+
+/* ======== end of a user task (the block EndTask jumps here) ======== */
+TaskEnd:
+LDRI    R0                            sched.Item;
+CALL                                   StatEnd;
+LDRI    R0                          sched.HangTask;
+JFLSE   R0                              TeNoHang;
+LDRI    R1                              sched.Item;
+JNEQL   R0         R1                   TeNoHang;
+CALL                                      HangEnd;      /* the isolated task has finished: its priority and period come back */
+TeNoHang:
+LDRI    R0                         sched.ModeAct;
+JFLSE   R0                              TurboNext;      /* Turbo: the next task of the scan, no scheduler */
+MOVI    R1                                    1;
+JNEQL   R0         R1                      TeDone;      /* finishing before Turbo: the task ends */
+LDRI    R0                            sched.Item;
+MULI    R0                                    4;
+ADDRL   R3           @SymbolAddress(sched.tasks);
+ADD     R0         R0                         R3;
+LDR     R15        R0                         0;
+SUBI    R15                         @size(RtThread);
+LDR     R2         R15   @SymbolAddress(RtThread.Period);
+JTRUE   R2                                TeDone;       /* periodic: one job, then wait for the next release */
+ADDI    R15          @SymbolAddress(RtThread.Stack.R);
+LDR     R2         R15      @SymbolAddress(CNXT);
+JMP     R2;                                             /* background: start again */
+TeDone:
+CALL                                   TaskDone;
+MODE                                          3;
+MODE                                          4;
+
+/* ======== Turbo: the next task from the task table (the I/O task, index 0, is skipped) ======== */
+TurboNext:
+LDRI    R0                       sched.TurboIdx;
+ADDI    R0                                    1;
+SDRI    R0                       sched.TurboIdx;
+LDRI    R1                       sched.TaskCount;
+JGEQ    R0         R1                    Scan_OU;
+SDRI    R0                            sched.Item;
+MULI    R0                                    4;
+ADDRL   R3           @SymbolAddress(sched.tasks);
+ADD     R0         R0                         R3;
+LDR     R15        R0                         0;
+SUBI    R15                         @size(RtThread);
+ADDI    R15          @SymbolAddress(RtThread.Stack.R);
+LDR     R2         R15      @SymbolAddress(CNXT);
+JMP     R2;
+TaskDone:
+LDRI    R5                          sched.Item;
+MULI    R5                                    4;
+ADDRL   R2           @SymbolAddress(sched.tasks);
+ADD     R2         R2                         R5;
+LDR     R2         R2                         0;
+SUBI    R2                         @size(RtThread);
+LDRI    R1                   system.AddrTime;
+LDPHY   R1         R1;
+LDRI    R0                        sched.Quiet;
+JGRE    R0         R1                   TdClear;
+LDR     R0         R2   @SymbolAddress(RtThread.Rel);
+SUB     R0         R1                         R0;
+ADDRL   R6           @SymbolAddress(sched.respmax);
+ADD     R6         R6                         R5;
+LDR     R3         R6                         0;
+JGEQ    R3         R0                   TdRespOk;
+SDR     R6         R0                         0;
+TdRespOk:
+LDR     R3         R2   @SymbolAddress(RtThread.Period);
+JFLSE   R3                              TdClear;   /* a background task has no deadline */
+JGEQ    R3         R0                   TdClear;
+ADDRL   R6           @SymbolAddress(sched.miss);
+ADD     R6         R6                         R5;
+LDR     R3         R6                         0;
+ADDI    R3                                    1;
+SDR     R6         R3                         0;
+LDRI    R0                              sched.Viol;
+ADDI    R0                                    1;
+SDRI    R0                              sched.Viol;
+TdClear:
+MOVI    R3                                    0;
+SDR     R2         R3   @SymbolAddress(RtThread.Busy);
+RET;
+NOP 0;
+
+/* Priority invariant (not checked in TurboMode) */
+NOP 0;
+
+VerifyFrame:
+MOV     R4                                    R3;
+SUBI    R4          @SymbolAddress(RtThread.Stack.R);
+MOV     R5                                    R4;
+SUBI    R5                            STACK_SIZE;
+LDR     R2         R5                          0;
+MOVI    R1                         STACK_CANARY;
+JNEQL   R2         R1                 FailCanary21;
+ADDI    R5                                    4;
+LDR     R2         R3        @SymbolAddress(SP);
+JGEQ    R2         R5                  VfSpLowOk;
+MOV     R6                                    R5;
+MOV     R5                                    R2;
+MOVI    R7                       ERR_CTX_SP_LOW;
+JMPI                                         Fault;
+VfSpLowOk:
+JGEQ    R4         R2                 VfSpHighOk;
+MOV     R6                                    R4;
+MOV     R5                                    R2;
+MOVI    R7                      ERR_CTX_SP_HIGH;
+JMPI                                         Fault;
+VfSpHighOk:
+LDR     R0         R3        @SymbolAddress(FP);
+JGEQ    R0         R2                  VfFpLowOk;
+MOV     R5                                    R0;
+MOV     R6                                    R2;
+MOVI    R7                            ERR_CTX_FP;
+JMPI                                         Fault;
+VfFpLowOk:
+JGEQ    R4         R0                 VfFpHighOk;
+MOV     R5                                    R0;
+MOV     R6                                    R4;
+MOVI    R7                            ERR_CTX_FP;
+JMPI                                       Fault;
+VfFpHighOk:
+LDR     R0         R3        @SymbolAddress(PC);
+JISBIT  R0                        0   FailCtxPc;
+JISBIT  R0                        1   FailCtxPc;
+ADDRL   R1                 @LabelAddress(ProgramEnd);
+JGEQ    R1         R0                 VfPcOk;
+FailCtxPc:
+MOV     R5                                    R0;
+MOVI    R6                                    0;
+MOVI    R7                           ERR_CTX_PC;
+JMPI                                         Fault;
+VfPcOk:
+RET;
+
+/* In TurboMode or before the stack reset, skip the task stack bounds check */
+
+SelfTest:
+MOVI    R2                                    0;
+MOVI    R7                                    0;
+ADDRL   R3           @SymbolAddress(sched.tasks);
+SelfLoop:
+LDR     R4         R3                          0;
+SUBI    R4                         @size(RtThread);
+JFLSE   R7                              SelfFirst;
+SUB     R0         R7                         R4;
+MOVI    R1                         @size(RtThread);
+ADDI    R1                           STACK_SIZE;
+JNEQL   R0         R1                   FailSelf;
+SelfFirst:
+MOV     R7                                    R4;
+MOV     R5                                    R4;
+ADDI    R5          @SymbolAddress(RtThread.Stack.R);
+LDR     R0         R5        @SymbolAddress(PC);
+LDR     R1         R5      @SymbolAddress(CNXT);
+JNEQL   R0         R1                   FailSelf;
+LDR     R0         R5        @SymbolAddress(SP);
+MOV     R1                                    R4;
+JNEQL   R0         R1                   FailSelf;
+LDR     R0         R5        @SymbolAddress(FP);
+JNEQL   R0         R1                   FailSelf;
+MOV     R6                                    R4;
+SUBI    R6                            STACK_SIZE;
+LDR     R0         R6                          0;
+MOVI    R1                         STACK_CANARY;
+JNEQL   R0         R1                   FailSelf;
+ADDI    R3                                    4;
+ADDI    R2                                    1;
+LDRI    R0                   sched.TaskCount;
+JNEQL   R2         R0                    SelfLoop;
+ADDRL   R0            @SymbolAddress(schedEnd);
+ADDI    R0                                    4;
+JGEQ    R6         R0                    SelfOk;
+MOV     R5                                    R6;
+MOV     R6                                    R0;
+MOVI    R7                             ERR_SELF;
+JMPI                                         Fault;
+SelfOk:
+RET;
+
+FailCanary21:
+MOV     R5                                    R2;
+MOV     R6                                    R1;
+MOVI    R7                            ERR_CANARY;
+JMPI                                         Fault;
+FailCanary35:
+MOV     R6                                    R5;
+MOV     R5                                    R3;
+MOVI    R7                            ERR_CANARY;
+JMPI                                         Fault;
+FailSelf:
+MOV     R5                                    R0;
+MOV     R6                                    R1;
+MOVI    R7                              ERR_SELF;
+JMPI                                         Fault;
+
+Fault:
+LDRI    R0                            sched.FaultCode;
+JTRUE   R0                            FaultHalt;
+SDRI    R7                            sched.FaultCode;
+SDRI    R5                             sched.FaultGot;
+SDRI    R6                             sched.FaultExp;
+LDRI    R0                          sched.Item;
+SDRI    R0                            sched.FaultTask;
+MOV     R0                                    SP;
+SDRI    R0                              sched.FaultSP;
+MOV     R0                                    FP;
+SDRI    R0                              sched.FaultFP;
+ADDRL   R0       @SymbolAddress(schedmsg.Fault);
+EXTFN   R0         R0          R0              32;
+FaultHalt:
+MODE                                            4;
+JMPI                                    FaultHalt;
+
+/* ===================================================================== */
+/*                             USER TASKS                                 */
+/* ===================================================================== */
+
+/* ======== I/O task of the RTOS mode: read inputs, write outputs ======== */
+IO_Scan_:
+CALL                                   StatPoll;
+TSTART(0)
+CALL                                  ReadPorts;
+CALL                                 WritePorts;
+TEND(0)
+CALL                                   TaskDone;
+JMPI                                Taskmanager;
+redrobmarg:
+NOP 0;
+
+/* ======== user tasks: the blocks Task ... EndTask of the program (the code generator puts them here) ======== */
+ImplicitMain:
+MOVI    R0                                    1;
+CALL                              StatBeginCur;
+MOVI    R0                                    1;
+%DINAMIC_INSTRUCTION_SEQUENCE%
+JMPI                                    TaskEnd;
+MODE 4;
+/* ======== user functions ======== */
+%DINAMIC_FUNCTION_SEQUENCE%
+MODE 4;
+ProgramEnd:
+NOP 0;
+.EndProgram
+</code>
+  </OS>
