@@ -46,6 +46,10 @@ public class IconFactory {
             figures.add(new Figures(null,FigureType.RECT, new Point(1,1), new Dimension(28,28),"#aaaaaa",null,new StrokeParam(6),null));
             figures.add(new Figures(null,FigureType.TEXT,new Point(5,17),"#000000","( x )",new StrokeParam(11)));
             break;
+            case ADDRMAP:
+            figures.add(new Figures(null,FigureType.RECT, new Point(1,1), new Dimension(28,28),"#aaaaaa",null,new StrokeParam(6),null));
+            figures.add(new Figures(null,FigureType.TEXT,new Point(5,18),"#000000","0x..",new StrokeParam(11)));
+            break;
             case OPEN:
 
 

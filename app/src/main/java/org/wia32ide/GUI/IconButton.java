@@ -16,6 +16,7 @@ import javax.swing.SwingUtilities;
 import javax.swing.Timer;
 
 import org.wia32ide.App;
+import org.wia32ide.Childwindows.AddressMapWindow;
 import org.wia32ide.Childwindows.LDScript;
 import org.wia32ide.Childwindows.LDVarsWindow;
 import org.wia32ide.Childwindows.SheetDialog;
@@ -96,6 +97,8 @@ public class IconButton extends JButton {
     this.figures = figures;
     ldu=null;
 
+    if (type == GraphicGUIType.ADDRMAP) { setToolTipText("Address map (Modbus)"); }
+
     if (isHistory() || isProjectBound()) {
         if (isHistory()) {
             figuresOff = IconFactory.getIcon(type, false);
@@ -120,6 +123,7 @@ public class IconButton extends JButton {
                                     switch (type) 
                                     {
                                         case VARS: new LDVarsWindow(App.frame,"Vars",true).setVisible(true); break;
+                                        case ADDRMAP: new AddressMapWindow(App.frame).setVisible(true);                 break;
                                         case BACKACT:   historyStep(true);                                              break;
                                         case FORWACT:   historyStep(false);                                             break;
                                         case BUILD:        new BuildOptions(App.frame).setVisible(true);                  break;

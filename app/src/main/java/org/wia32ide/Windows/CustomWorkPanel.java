@@ -150,6 +150,10 @@ public class CustomWorkPanel extends JPanel {
 
 
 
+                    IconButton mapbt = new IconButton(GraphicGUIType.ADDRMAP,
+                        IconFactory.getIcon(GraphicGUIType.ADDRMAP),
+                        infobt.getX()+infobt.getWidth()+5,30, 29, 29);
+
                      MainWindow.header.add(fbdtabs);
 
 
@@ -160,6 +164,8 @@ public class CustomWorkPanel extends JPanel {
                     headerExtras.add(icbt);
                     headerExtras.add(infobt);
                     headerExtras.add(scriptbt);
+                    MainWindow.header.add(mapbt);
+                    headerExtras.add(mapbt);
                 
                     MainWindow.header.repaint();
 

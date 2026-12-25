@@ -2319,94 +2319,189 @@ this_SCH_end:
 
 
 
+<LD_Unit Name="MODB_MST" Group="Message" Width="130" Height="115" Call="MODB_MST">
+  <InParameter>
+    <p>Object:</p>
+    <p>Slave:</p>
+    <p>Data:</p>
+    <p>Count:</p>
+  </InParameter>
+  <types>MODB_MST typedef
+    {
+      Slave:    byte;
+      Count:    byte;
+      Result:   byte;
+      trig:     byte;
+      Register: word;
+      Status:   dword;
+    }
+  </types>
+  <lists>
+    <!-- Тень и основной фон корпуса -->
+    <Item Type="RECT" color="#808080" Style="box">
+      <Value/>
+      <xy x="1" y="20" />
+      <dimension width="127" height="92" />
+      <stroke Stroke="1" />
+      <fill Fill="1" />
+    </Item>
+    <Item Type="RECT" color="#e8f4ff" Style="box">
+      <Value/>
+      <xy x="2" y="20" />
+      <dimension width="127" height="91" />
+      <stroke Stroke="1" />
+      <fill Fill="1" />
+    </Item>
+
+    <!-- Имя экземпляра (this) и заголовок блока -->
+    <Item Type="TEXT" color="#8080ff">
+      <Tag>this</Tag>
+      <xy x="5" y="15" />
+      <stroke Stroke="14" />
+    </Item>
+    <Item Type="TEXT" color="#0050c8">
+      <Tag>MODB_MST</Tag>
+      <xy x="32" y="34" />
+      <stroke Stroke="11" />
+    </Item>
+
+    <!-- Строка 1: Slave -->
+    <Item Type="TEXT" color="#606060">
+      <Tag>Slave</Tag>
+      <xy x="6" y="52" />
+      <stroke Stroke="10" />
+    </Item>
+    <Item Type="TEXT" color="#3030aa">
+      <Value>argument1</Value>
+      <xy x="52" y="52" />
+      <stroke Stroke="10" />
+    </Item>
+
+    <!-- Строка 2: Data -->
+    <Item Type="TEXT" color="#606060">
+      <Tag>Data</Tag>
+      <xy x="6" y="68" />
+      <stroke Stroke="10" />
+    </Item>
+    <Item Type="TEXT" color="#3030aa">
+      <Tag>argument2</Tag>
+      <xy x="52" y="68" />
+      <stroke Stroke="10" />
+    </Item>
+
+    <!-- Строка 3: Count -->
+    <Item Type="TEXT" color="#606060">
+      <Tag>Count</Tag>
+      <xy x="6" y="84" />
+      <stroke Stroke="10" />
+    </Item>
+    <Item Type="TEXT" color="#3030aa">
+      <Value>argument3</Value>
+      <xy x="52" y="84" />
+      <stroke Stroke="10" />
+    </Item>
+
+    <!-- Строка 4: Result -->
+    <Item Type="TEXT" color="#606060">
+      <Tag>Res</Tag>
+      <xy x="6" y="100" />
+      <stroke Stroke="10" />
+    </Item>
+    <Item Type="TEXT" color="#3030aa">
+      <Value>this.Result</Value>
+      <xy x="52" y="100" />
+      <stroke Stroke="10" />
+    </Item>
+  </lists>
+  <icon>
+    <Item Type="TEXT" color="#000000">
+      <Value>MB_M</Value>
+      <xy x="1" y="13" />
+      <stroke Stroke="7" />
+    </Item>
+  </icon>
+  <code>
+    <Line>
+          MOV   R4           R0;
+          NANDM R0    this.trig;
+          SDBI  R4    this.trig;
+          JFLSE R0           12;
+          MOVI  R1    argument1;
+          SDBI  R1   this.Slave;
+          MOVI  R2    argument3;
+          SDBI  R2   this.Count;
+          SHLI  R2            0             8;
+          OR    R1           R1            R2;
+          LDWI  R2 this.Register;
+          ADDRL R3    argument2;
+          EXTFN R1           R2            R3 61;
+          SDBI  R1  this.Result;
+    </Line>
+  </code>
+</LD_Unit>
 
 
+<LD_Unit Name="MODB_STAT" Group="Message" Width="130" Height="75">
+  <InParameter>
+    <p>Status:</p>
+  </InParameter>
+  <lists>
+    <!-- Тень и основной фон корпуса -->
+    <Item Type="RECT" color="#808080" Style="box">
+      <Value/>
+      <xy x="1" y="20" />
+      <dimension width="127" height="52" />
+      <stroke Stroke="1" />
+      <fill Fill="1" />
+    </Item>
+    <Item Type="RECT" color="#e8f4ff" Style="box">
+      <Value/>
+      <xy x="2" y="20" />
+      <dimension width="127" height="51" />
+      <stroke Stroke="1" />
+      <fill Fill="1" />
+    </Item>
 
+    <!-- Имя переданного поля (modbusstruct.Status) сверху -->
+    <Item Type="TEXT" color="#8080ff">
+      <Tag>this</Tag>
+      <xy x="5" y="15" />
+      <stroke Stroke="14" />
+    </Item>
 
-<!-- Paste both <LD_Unit> elements into GUnits.xml (next to GTM / SEND). Firmware needs EXTFN 61/62 (modbus_master.patch). -->
- <LD_Unit Name="MBW" Group="Message" Width="120" Height="100">
-      <InParameter>
-        <p>Slave (0..169):</p>
-        <p>Register:</p>
-        <p>Count (1..123):</p>
-        <p>Data:</p>
-        <p>Result:</p>
-      </InParameter>
-      <types></types>
-      <lists>
-        <Item Type="RECT" color="#c7c7c7">
-          <Value/>
-          <xy x="25" y="25" />
-          <dimension width="70" height="20" />
-          <stroke Stroke="1" />
-          <fill Fill="1" />
-        </Item>
-        <Item Type="TEXT" color="#0050c8">
-          <Tag>MBW</Tag>
-          <xy x="40" y="40" />
-          <stroke Stroke="14" />
-        </Item>
-      </lists>
-      <icon>
-        <Item Type="TEXT" color="#000000">
-          <Value>MBW</Value>
-          <xy x="1" y="13" />
-          <stroke Stroke="8" />
-        </Item>
-      </icon>
-      <code>
-        <Line>
-              JFLSE R0          9;
-              LDRI  R1 argument0;
-              LDRI  R2 argument2;
-              SHLI  R2          0             8;
-              OR    R1         R1            R2;
-              LDRI  R2 argument1;
-              ADDRL R3 argument3;
-              EXTFN R1         R2            R3 61;
-              SDRI  R1 argument4;
-        </Line>
-      </code>
-    </LD_Unit>
+    <!-- Заголовок блока -->
+    <Item Type="TEXT" color="#0050c8">
+      <Tag>MODB_STAT</Tag>
+      <xy x="26" y="34" />
+      <stroke Stroke="11" />
+    </Item>
 
- <LD_Unit Name="MBS" Group="Message" Width="120" Height="70">
-      <InParameter>
-        <p>Status:</p>
-      </InParameter>
-      <types></types>
-      <lists>
-        <Item Type="RECT" color="#c7c7c7">
-          <Value/>
-          <xy x="25" y="25" />
-          <dimension width="70" height="20" />
-          <stroke Stroke="1" />
-          <fill Fill="1" />
-        </Item>
-        <Item Type="TEXT" color="#0050c8">
-          <Tag>MBS</Tag>
-          <xy x="40" y="40" />
-          <stroke Stroke="14" />
-        </Item>
-      </lists>
-      <icon>
-        <Item Type="TEXT" color="#000000">
-          <Value>MBS</Value>
-          <xy x="1" y="13" />
-          <stroke Stroke="8" />
-        </Item>
-      </icon>
-      <code>
-        <Line>
-              EXTFN R1         R0            R0 62;
-              SDRI  R1 argument0;
-        </Line>
-      </code>
-    </LD_Unit>
-
-
-
-
-
+    <!-- Значение статуса на корпусе -->
+    <Item Type="TEXT" color="#606060">
+      <Tag>Stat</Tag>
+      <xy x="6" y="54" />
+      <stroke Stroke="10" />
+    </Item>
+    <Item Type="TEXT" color="#3030aa">
+      <Value>this</Value>
+      <xy x="52" y="54" />
+      <stroke Stroke="10" />
+    </Item>
+  </lists>
+  <icon>
+    <Item Type="TEXT" color="#000000">
+      <Value>MB_S</Value>
+      <xy x="1" y="13" />
+      <stroke Stroke="7" />
+    </Item>
+  </icon>
+  <code>
+    <Line>
+          EXTFN R1         R0            R0 62;
+          SDRI  R1 argument0;
+    </Line>
+  </code>
+</LD_Unit>
 
 
 

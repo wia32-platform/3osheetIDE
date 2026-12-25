@@ -24,6 +24,7 @@ import org.wia32ide.Childwindows.AboutDialog;
 import org.wia32ide.Childwindows.CompilerPicker;
 import org.wia32ide.Childwindows.LDScript;
 import org.wia32ide.Childwindows.LDVarsWindow;
+import org.wia32ide.Childwindows.AddressMapWindow;
 import org.wia32ide.Childwindows.BuildDialogs.BuildOptions;
 import org.wia32ide.Compile.BuildSettings;
 import org.wia32ide.Project.Task;
@@ -84,6 +85,8 @@ public final class MainMenu {
         project.addSeparator();
         add(project, "Variables...", "Variables and types of the project", null,
                 () -> new LDVarsWindow(App.frame, "Vars", true).setVisible(true), HAS_PROJECT);
+        add(project, "Address Map...", "Variables, addresses and Modbus registers", null,
+                () -> new AddressMapWindow(App.frame).setVisible(true), HAS_PROJECT);
         add(project, "Script...", "Script of the project", null,
                 () -> new LDScript().setVisible(true), HAS_PROJECT);
         project.addSeparator();
