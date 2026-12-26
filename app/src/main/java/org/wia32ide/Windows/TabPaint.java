@@ -398,8 +398,6 @@ public class TabPaint extends JPanel {
                             if(item.instruction.operands==null||item.instruction.operands.size()<1)
                             {
                                 
-                                
-
                                 if(item.instruction.type == LDInstruction.LDTypes.SRG)
                                 {   ldg.SRG(item);                   continue;     }
 
@@ -418,22 +416,18 @@ public class TabPaint extends JPanel {
                                 }
                                 else if(item.instruction.type == LDInstruction.LDTypes.BND)
                                 {                                          
-                                        ldg.BND(item); 
-                                                                                  
+                                    ldg.BND(item);                                             
                                 }
                                 
                             }
 
-                           else  if(item.instruction.type == LDInstruction.LDTypes.INF)
+                           else if(item.instruction.type == LDInstruction.LDTypes.INF)
                            {   ldg.INF(item);    continue;     }
-
-                      
-
-                                if(item.instruction.name.equals("MSG") && App.session().viewState<1){continue;} 
-
-                                    Gighlighting.Linex(item.x,item.x + item.getWidth(), item.y,graphics);
-                                     
-                                    ldg.FBD(item);
+                           else if(item.instruction.name.equals("MSG") && App.session().viewState<1){continue;} 
+                           else{
+                           Gighlighting.Linex(item.x,item.x + item.getWidth(), item.y,graphics);         
+                            ldg.FBD(item);
+                           }
                     
                           
 
