@@ -3,6 +3,7 @@ package org.wia32ide.Windows;
 
 import java.awt.Color;
 import java.awt.FlowLayout;
+import java.awt.Font;
 import java.util.List;
 
 import javax.swing.JTabbedPane;
@@ -17,7 +18,9 @@ public class FBD_Tabs extends JTabbedPane {  // Should extend JTabbedPane, not i
     public FBD_Tabs(List<List<LD_Unit>> ldUnits)
     {
         this.ldUnits = ldUnits;
-       
+        // one row on every system: wider fonts (Linux) would wrap the tabs and the fixed height cuts them
+        this.setTabLayoutPolicy(JTabbedPane.SCROLL_TAB_LAYOUT);
+        this.setFont(getFont().deriveFont(Font.PLAIN, 11f));
     }
     
     public void initializeTabs()
