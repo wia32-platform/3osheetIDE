@@ -1716,7 +1716,7 @@ this_CLK_end:
       <stroke Stroke="10" />
     </Item>
     <Item Type="TEXT" color="#3030aa">
-      <Value>this.days</Value>
+      <Value>argument1</Value>
       <xy x="56" y="50" />
       <stroke Stroke="10" />
     </Item>
@@ -1726,7 +1726,7 @@ this_CLK_end:
       <stroke Stroke="10" />
     </Item>
     <Item Type="TEXT" color="#3030aa">
-      <Value>this.tOn</Value>
+      <Value>argument2</Value>
       <xy x="56" y="63" />
       <stroke Stroke="10" />
     </Item>
@@ -1736,7 +1736,7 @@ this_CLK_end:
       <stroke Stroke="10" />
     </Item>
     <Item Type="TEXT" color="#3030aa">
-      <Value>this.tOff</Value>
+      <Value>argument3</Value>
       <xy x="56" y="76" />
       <stroke Stroke="10" />
     </Item>
