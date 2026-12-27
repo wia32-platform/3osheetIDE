@@ -92,7 +92,7 @@ public class Gighlighting {
 
                     String rngtxt="00000000"+rngcount;
 
-                    rngtxt = rngtxt.substring(rngtxt.length() - 6);
+                    rngtxt = rngtxt.substring(rngtxt.length() - 5);
 
                     new Figures(null,FigureType.TEXT,new Point(0,item_y+15),"#ff0000",rngtxt,new StrokeParam(11)).Draw(graphics, 0, 0);
 
