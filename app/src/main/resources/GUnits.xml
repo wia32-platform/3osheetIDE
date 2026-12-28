@@ -4598,5 +4598,357 @@ this_SCH_end:
       </icon>
       <code />
     </LD_Unit>
- </LD>
+ <LD_Unit Name="MSKANY" Group="Compare" Width="114" Height="56">
+  <InParameter>
+    <p>Data</p>
+    <p>Mask (0..65535)</p>
+  </InParameter>
+  <lists>
+    <Item Style="box" Type="RECT" color="#000000">
+      <Value/>
+      <xy x="0" y="0"/>
+      <dimension width="112" height="56"/>
+      <stroke Stroke="1"/>
+      <fill Fill="1"/>
+    </Item>
+    <Item Style="box" Type="RECT" color="#9698ff">
+      <Value/>
+      <xy x="2" y="0"/>
+      <dimension width="112" height="55"/>
+      <stroke Stroke="1"/>
+      <fill Fill="1"/>
+    </Item>
+    <Item Type="TEXT" color="#ffffff">
+      <Tag>argument0</Tag>
+      <xy x="6" y="15"/>
+      <stroke Stroke="14"/>
+    </Item>
+    <Item Type="TEXT" color="#333366">
+      <Tag>MSKANY</Tag>
+      <xy x="6" y="33"/>
+      <stroke Stroke="12"/>
+    </Item>
+    <Item Type="TEXT" color="#ffffff">
+      <Tag>argument1</Tag>
+      <xy x="6" y="50"/>
+      <stroke Stroke="14"/>
+    </Item>
+  </lists>
+  <icon>
+    <Item Type="TEXT" color="#000000">
+      <Value>ANY</Value>
+      <xy x="2" y="13"/>
+      <stroke Stroke="8"/>
+    </Item>
+  </icon>
+  <code>
+    <Line>
+    JFLSE R0 6;
+    %LOAD_DATA_TYPE%  R1 argument0;
+    ANDI  R1 0 argument1;
+    MOVI  R0 0;
+    JFLSE R1 2;
+    MOVI  R0 1;
+    </Line>
+  </code>
+</LD_Unit>
+<LD_Unit Name="MSKNONE" Group="Compare" Width="114" Height="56">
+  <InParameter>
+    <p>Data</p>
+    <p>Mask (0..65535)</p>
+  </InParameter>
+  <lists>
+    <Item Style="box" Type="RECT" color="#000000">
+      <Value/>
+      <xy x="0" y="0"/>
+      <dimension width="112" height="56"/>
+      <stroke Stroke="1"/>
+      <fill Fill="1"/>
+    </Item>
+    <Item Style="box" Type="RECT" color="#9698ff">
+      <Value/>
+      <xy x="2" y="0"/>
+      <dimension width="112" height="55"/>
+      <stroke Stroke="1"/>
+      <fill Fill="1"/>
+    </Item>
+    <Item Type="TEXT" color="#ffffff">
+      <Tag>argument0</Tag>
+      <xy x="6" y="15"/>
+      <stroke Stroke="14"/>
+    </Item>
+    <Item Type="TEXT" color="#333366">
+      <Tag>MSKNONE</Tag>
+      <xy x="6" y="33"/>
+      <stroke Stroke="12"/>
+    </Item>
+    <Item Type="TEXT" color="#ffffff">
+      <Tag>argument1</Tag>
+      <xy x="6" y="50"/>
+      <stroke Stroke="14"/>
+    </Item>
+  </lists>
+  <icon>
+    <Item Type="TEXT" color="#000000">
+      <Value>NONE</Value>
+      <xy x="2" y="13"/>
+      <stroke Stroke="8"/>
+    </Item>
+  </icon>
+  <code>
+    <Line>
+    JFLSE R0 6;
+    %LOAD_DATA_TYPE%  R1 argument0;
+    ANDI  R1 0 argument1;
+    MOVI  R0 0;
+    JTRUE R1 2;
+    MOVI  R0 1;
+    </Line>
+  </code>
+</LD_Unit>
+<LD_Unit Name="MSKALL" Group="Compare" Width="114" Height="56">
+  <InParameter>
+    <p>Data</p>
+    <p>Mask (0..65535)</p>
+  </InParameter>
+  <lists>
+    <Item Style="box" Type="RECT" color="#000000">
+      <Value/>
+      <xy x="0" y="0"/>
+      <dimension width="112" height="56"/>
+      <stroke Stroke="1"/>
+      <fill Fill="1"/>
+    </Item>
+    <Item Style="box" Type="RECT" color="#9698ff">
+      <Value/>
+      <xy x="2" y="0"/>
+      <dimension width="112" height="55"/>
+      <stroke Stroke="1"/>
+      <fill Fill="1"/>
+    </Item>
+    <Item Type="TEXT" color="#ffffff">
+      <Tag>argument0</Tag>
+      <xy x="6" y="15"/>
+      <stroke Stroke="14"/>
+    </Item>
+    <Item Type="TEXT" color="#333366">
+      <Tag>MSKALL</Tag>
+      <xy x="6" y="33"/>
+      <stroke Stroke="12"/>
+    </Item>
+    <Item Type="TEXT" color="#ffffff">
+      <Tag>argument1</Tag>
+      <xy x="6" y="50"/>
+      <stroke Stroke="14"/>
+    </Item>
+  </lists>
+  <icon>
+    <Item Type="TEXT" color="#000000">
+      <Value>ALL</Value>
+      <xy x="2" y="13"/>
+      <stroke Stroke="8"/>
+    </Item>
+  </icon>
+  <code>
+    <Line>
+    JFLSE R0 7;
+    %LOAD_DATA_TYPE%  R1 argument0;
+    ANDI  R1 0 argument1;
+    MOVI  R2 argument1;
+    MOVI  R0 0;
+    JNEQL R1 R2 2;
+    MOVI  R0 1;
+    </Line>
+  </code>
+</LD_Unit>
+<LD_Unit Name="MSKAND" Group="Binary" Width="114" Height="70">
+  <InParameter>
+    <p>Dest</p>
+    <p>Source</p>
+    <p>Mask (0..65535)</p>
+  </InParameter>
+  <lists>
+    <Item Style="box" Type="RECT" color="#000000">
+      <Value/>
+      <xy x="0" y="0"/>
+      <dimension width="112" height="70"/>
+      <stroke Stroke="1"/>
+      <fill Fill="1"/>
+    </Item>
+    <Item Style="box" Type="RECT" color="#9698ff">
+      <Value/>
+      <xy x="2" y="0"/>
+      <dimension width="112" height="69"/>
+      <stroke Stroke="1"/>
+      <fill Fill="1"/>
+    </Item>
+    <Item Type="TEXT" color="#333366">
+      <Tag>MSKAND</Tag>
+      <xy x="6" y="12"/>
+      <stroke Stroke="11"/>
+    </Item>
+    <Item Type="TEXT" color="#ffffff">
+      <Tag>argument0</Tag>
+      <xy x="6" y="29"/>
+      <stroke Stroke="14"/>
+    </Item>
+    <Item Type="TEXT" color="#ffffff">
+      <Tag>argument1</Tag>
+      <xy x="6" y="47"/>
+      <stroke Stroke="14"/>
+    </Item>
+    <Item Type="TEXT" color="#333366">
+      <Tag>&amp;</Tag>
+      <xy x="6" y="62"/>
+      <stroke Stroke="12"/>
+    </Item>
+    <Item Type="TEXT" color="#ffffff">
+      <Tag>argument2</Tag>
+      <xy x="20" y="63"/>
+      <stroke Stroke="14"/>
+    </Item>
+  </lists>
+  <icon>
+    <Item Type="TEXT" color="#000000">
+      <Value>AND</Value>
+      <xy x="2" y="13"/>
+      <stroke Stroke="8"/>
+    </Item>
+  </icon>
+  <code>
+    <Line>
+    JFLSE R0 4;
+    %LOAD_DATA_TYPE%  R1 argument1;
+    ANDI  R1 0 argument2;
+    %STORE_DATA_TYPE% R1 argument0;
+    </Line>
+  </code>
+</LD_Unit>
+<LD_Unit Name="MSKOR" Group="Binary" Width="114" Height="70">
+  <InParameter>
+    <p>Dest</p>
+    <p>Source</p>
+    <p>Mask (0..65535)</p>
+  </InParameter>
+  <lists>
+    <Item Style="box" Type="RECT" color="#000000">
+      <Value/>
+      <xy x="0" y="0"/>
+      <dimension width="112" height="70"/>
+      <stroke Stroke="1"/>
+      <fill Fill="1"/>
+    </Item>
+    <Item Style="box" Type="RECT" color="#9698ff">
+      <Value/>
+      <xy x="2" y="0"/>
+      <dimension width="112" height="69"/>
+      <stroke Stroke="1"/>
+      <fill Fill="1"/>
+    </Item>
+    <Item Type="TEXT" color="#333366">
+      <Tag>MSKOR</Tag>
+      <xy x="6" y="12"/>
+      <stroke Stroke="11"/>
+    </Item>
+    <Item Type="TEXT" color="#ffffff">
+      <Tag>argument0</Tag>
+      <xy x="6" y="29"/>
+      <stroke Stroke="14"/>
+    </Item>
+    <Item Type="TEXT" color="#ffffff">
+      <Tag>argument1</Tag>
+      <xy x="6" y="47"/>
+      <stroke Stroke="14"/>
+    </Item>
+    <Item Type="TEXT" color="#333366">
+      <Tag>|</Tag>
+      <xy x="6" y="62"/>
+      <stroke Stroke="12"/>
+    </Item>
+    <Item Type="TEXT" color="#ffffff">
+      <Tag>argument2</Tag>
+      <xy x="20" y="63"/>
+      <stroke Stroke="14"/>
+    </Item>
+  </lists>
+  <icon>
+    <Item Type="TEXT" color="#000000">
+      <Value>OR</Value>
+      <xy x="2" y="13"/>
+      <stroke Stroke="8"/>
+    </Item>
+  </icon>
+  <code>
+    <Line>
+    JFLSE R0 4;
+    %LOAD_DATA_TYPE%  R1 argument1;
+    ORI  R1 0 argument2;
+    %STORE_DATA_TYPE% R1 argument0;
+    </Line>
+  </code>
+</LD_Unit>
+<LD_Unit Name="MSKXOR" Group="Binary" Width="114" Height="70">
+  <InParameter>
+    <p>Dest</p>
+    <p>Source</p>
+    <p>Mask (0..65535)</p>
+  </InParameter>
+  <lists>
+    <Item Style="box" Type="RECT" color="#000000">
+      <Value/>
+      <xy x="0" y="0"/>
+      <dimension width="112" height="70"/>
+      <stroke Stroke="1"/>
+      <fill Fill="1"/>
+    </Item>
+    <Item Style="box" Type="RECT" color="#9698ff">
+      <Value/>
+      <xy x="2" y="0"/>
+      <dimension width="112" height="69"/>
+      <stroke Stroke="1"/>
+      <fill Fill="1"/>
+    </Item>
+    <Item Type="TEXT" color="#333366">
+      <Tag>MSKXOR</Tag>
+      <xy x="6" y="12"/>
+      <stroke Stroke="11"/>
+    </Item>
+    <Item Type="TEXT" color="#ffffff">
+      <Tag>argument0</Tag>
+      <xy x="6" y="29"/>
+      <stroke Stroke="14"/>
+    </Item>
+    <Item Type="TEXT" color="#ffffff">
+      <Tag>argument1</Tag>
+      <xy x="6" y="47"/>
+      <stroke Stroke="14"/>
+    </Item>
+    <Item Type="TEXT" color="#333366">
+      <Tag>^</Tag>
+      <xy x="6" y="62"/>
+      <stroke Stroke="12"/>
+    </Item>
+    <Item Type="TEXT" color="#ffffff">
+      <Tag>argument2</Tag>
+      <xy x="20" y="63"/>
+      <stroke Stroke="14"/>
+    </Item>
+  </lists>
+  <icon>
+    <Item Type="TEXT" color="#000000">
+      <Value>XOR</Value>
+      <xy x="2" y="13"/>
+      <stroke Stroke="8"/>
+    </Item>
+  </icon>
+  <code>
+    <Line>
+    JFLSE R0 4;
+    %LOAD_DATA_TYPE%  R1 argument1;
+    XORI  R1 0 argument2;
+    %STORE_DATA_TYPE% R1 argument0;
+    </Line>
+  </code>
+</LD_Unit>
+</LD>
 </Model>
