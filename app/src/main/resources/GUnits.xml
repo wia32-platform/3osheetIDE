@@ -1661,7 +1661,6 @@ this_CLK_end:
   </code>
 </LD_Unit>
 
-
 <LD_Unit Name="SCH" Group="Timer" Width="130" Height="148" Call="SCH">
   <InParameter>
     <p>Schedule:</p>
@@ -1671,17 +1670,20 @@ this_CLK_end:
   </InParameter>
   <types>SCH typedef
     {
-      days:    byte;
-      tOn:    dword;
-      tOff:   dword;
-      Q:       byte;
-      EvOn:    byte;
-      EvOff:   byte;
-      err:     byte;
-      qprev:   byte;
-      run:     byte;
-      init:    byte;
-      prev:   dword;
+      tOn:                  dword;
+      tOff:                 dword;
+      __ALIGN__settimeOn:   dword;
+      __ALIGN__settimeOff:  dword;
+      __ALIGN__set:         word;
+      days:                 byte;
+      Q:                    byte;
+      EvOn:                 byte;
+      EvOff:                byte;
+      err:                  byte;
+      qprev:                byte;
+      run:                  byte;
+      init:                 byte;
+      prev:                 dword;
     }
   </types>
 
@@ -1841,9 +1843,32 @@ MOVI  R1                      argument2;
 SDRI  R1                      this.tOn;
 MOVI  R1                      argument3;
 SDRI  R1                      this.tOff;
+MOVI  R1                              0;
+SDWI  R1                   this.__ALIGN__set;
 MOVI  R1                              1;
 SDBI  R1                      this.init;
 this_SCH_go:
+/* update tOn/tOff when __ALIGN__set == 1 (Reg1 = HH, Reg2 = MMSS) */
+LDWI  R1                   this.__ALIGN__set;
+JFLSE R1                this_SCH_noset;
+
+ADDRL R1       this.__ALIGN__settimeOn;
+LDW   R2 R1                          0;
+MULI  R2                         10000;
+LDW   R3 R1                          2;
+ADD   R2 R2                         R3;
+SDRI  R2                      this.tOn;
+
+ADDRL R1      this.__ALIGN__settimeOff;
+LDW   R2 R1                          0;
+MULI  R2                         10000;
+LDW   R3 R1                          2;
+ADD   R2 R2                         R3;
+SDRI  R2                     this.tOff;
+
+MOVI  R1                             0;
+SDWI  R1                   this.__ALIGN__set;
+this_SCH_noset:
 /* the pulses last one pass */
 MOVI  R1                              0;
 SDBI  R1                      this.EvOn;
