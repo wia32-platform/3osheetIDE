@@ -2820,6 +2820,183 @@ this_SCH_end:
 
 
 
+    <LD_Unit Name="SHL" Group="Move" Width="120" Height="115">
+      <InParameter>
+        <p>Src:</p>
+        <p>shift :</p>
+        <p>Dst:</p>
+      </InParameter>
+      <lists>
+        <Item Type="RECT" color="#808080" Style="box">
+          <xy x="1" y="0" />
+          <dimension width="117" height="114" />
+          <stroke Stroke="1" />
+          <fill Fill="1" />
+        </Item>
+        <Item Type="RECT" color="#f3fff3" Style="box">
+          <xy x="2" y="0" />
+          <dimension width="117" height="113" />
+          <stroke Stroke="1" />
+          <fill Fill="1" />
+        </Item>
+        <Item Type="RECT" color="#555599">
+          <xy x="68" y="0" />
+          <dimension width="48" height="15" />
+          <stroke Stroke="1" />
+          <fill Fill="1" />
+        </Item>
+        <Item Type="TEXT" color="#55ffff">
+          <Tag>SHL</Tag>
+          <xy x="76" y="10" />
+          <stroke Stroke="10" />
+        </Item>
+        <Item Type="TEXT" color="#aaaaaa">
+          <Tag>Src:</Tag>
+          <xy x="5" y="12" />
+          <stroke Stroke="10" />
+        </Item>
+        <Item Type="TEXT" color="#8080ff">
+          <Tag>argument0</Tag>
+          <xy x="5" y="26" />
+          <stroke Stroke="13" />
+        </Item>
+        <Item Type="TEXT" color="#000000">
+          <Value>argument0</Value>
+          <xy x="5" y="39" />
+          <stroke Stroke="12" />
+        </Item>
+        <Item Type="TEXT" color="#aaaaaa">
+          <Tag>offset:</Tag>
+          <xy x="5" y="57" />
+          <stroke Stroke="11" />
+        </Item>
+        <Item Type="TEXT" color="#8080ff">
+          <Tag>argument1</Tag>
+          <xy x="45" y="57" />
+          <stroke Stroke="13" />
+        </Item>
+        <Item Type="TEXT" color="#aaaaaa">
+          <Tag>Dst:</Tag>
+          <xy x="5" y="75" />
+          <stroke Stroke="10" />
+        </Item>
+        <Item Type="TEXT" color="#8080ff">
+          <Tag>argument2</Tag>
+          <xy x="5" y="89" />
+          <stroke Stroke="13" />
+        </Item>
+        <Item Type="TEXT" color="#000000">
+          <Value>argument2</Value>
+          <xy x="5" y="103" />
+          <stroke Stroke="12" />
+        </Item>
+      </lists>
+      <icon>
+        <Item Type="TEXT" color="#000000">
+          <Value>SHL</Value>
+          <xy x="1" y="13" />
+          <stroke Stroke="8" />
+        </Item>
+      </icon>
+      <code>
+        <Line>
+              JFLSE R0                                  4;
+              %LOAD_DATA_TYPE%    R2            argument0;
+              SHLI R2             0             argument1;
+              %STORE_DATA_TYPE%   R2            argument2;
+        </Line>
+      </code>
+    </LD_Unit>
+
+    <LD_Unit Name="SHR" Group="Move" Width="120" Height="115">
+      <InParameter>
+        <p>Src:</p>
+        <p>shift :</p>
+        <p>Dst:</p>
+      </InParameter>
+      <lists>
+        <Item Type="RECT" color="#808080" Style="box">
+          <xy x="1" y="0" />
+          <dimension width="117" height="114" />
+          <stroke Stroke="1" />
+          <fill Fill="1" />
+        </Item>
+        <Item Type="RECT" color="#f3fff3" Style="box">
+          <xy x="2" y="0" />
+          <dimension width="117" height="113" />
+          <stroke Stroke="1" />
+          <fill Fill="1" />
+        </Item>
+        <Item Type="RECT" color="#555599">
+          <xy x="68" y="0" />
+          <dimension width="48" height="15" />
+          <stroke Stroke="1" />
+          <fill Fill="1" />
+        </Item>
+        <Item Type="TEXT" color="#55ffff">
+          <Tag>SHR</Tag>
+          <xy x="76" y="10" />
+          <stroke Stroke="10" />
+        </Item>
+        <Item Type="TEXT" color="#aaaaaa">
+          <Tag>Src:</Tag>
+          <xy x="5" y="12" />
+          <stroke Stroke="10" />
+        </Item>
+        <Item Type="TEXT" color="#8080ff">
+          <Tag>argument0</Tag>
+          <xy x="5" y="26" />
+          <stroke Stroke="13" />
+        </Item>
+        <Item Type="TEXT" color="#000000">
+          <Value>argument0</Value>
+          <xy x="5" y="39" />
+          <stroke Stroke="12" />
+        </Item>
+        <Item Type="TEXT" color="#aaaaaa">
+          <Tag>offset:</Tag>
+          <xy x="5" y="57" />
+          <stroke Stroke="11" />
+        </Item>
+        <Item Type="TEXT" color="#8080ff">
+          <Tag>argument1</Tag>
+          <xy x="45" y="57" />
+          <stroke Stroke="13" />
+        </Item>
+        <Item Type="TEXT" color="#aaaaaa">
+          <Tag>Dst:</Tag>
+          <xy x="5" y="75" />
+          <stroke Stroke="10" />
+        </Item>
+        <Item Type="TEXT" color="#8080ff">
+          <Tag>argument2</Tag>
+          <xy x="5" y="89" />
+          <stroke Stroke="13" />
+        </Item>
+        <Item Type="TEXT" color="#000000">
+          <Value>argument2</Value>
+          <xy x="5" y="103" />
+          <stroke Stroke="12" />
+        </Item>
+      </lists>
+      <icon>
+        <Item Type="TEXT" color="#000000">
+          <Value>SHR</Value>
+          <xy x="1" y="13" />
+          <stroke Stroke="8" />
+        </Item>
+      </icon>
+      <code>
+        <Line>
+              JFLSE R0                                  4;
+              %LOAD_DATA_TYPE%    R2            argument0;
+              SHRI R2             0             argument1;
+              %STORE_DATA_TYPE%   R2            argument2;
+        </Line>
+      </code>
+    </LD_Unit>
+
+
 
 
 
