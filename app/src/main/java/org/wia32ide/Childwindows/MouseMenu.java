@@ -76,9 +76,13 @@ public class MouseMenu extends JPopupMenu {
             deleteItem.setEnabled(true);
             pasteItem.setEnabled(true);
         }
-        if(App.session().selectedFbdStart!=null && HmiTransfer.canMove(App.session().selectedFbdStart))
+        if(hasView(App.session().selectedFbdStart))
         {
             JMenuItem toHmi = new JMenuItem("Move to HMI");
+            if (!HmiTransfer.canMove(App.session().selectedFbdStart)) {
+                toHmi.setEnabled(false);
+                toHmi.setToolTipText("Fill in the block's variables first (Vars)");
+            }
             toHmi.addActionListener(e -> new MoveToHmi().Action());
             this.addSeparator();
             this.add(toHmi);
@@ -92,6 +96,13 @@ public class MouseMenu extends JPopupMenu {
     }
     
     
+    /** A block with graphics and variables: "Move to HMI" is listed for it. */
+    private static boolean hasView(FBD fbd) {
+        return fbd != null && fbd.lists != null && !fbd.lists.isEmpty()
+                && fbd.instruction != null && fbd.instruction.operands != null
+                && !fbd.instruction.operands.isEmpty();
+    }
+
     public void addMenuItem(String title, ActionListener action) {
         JMenuItem item = new JMenuItem(title);
         item.addActionListener(action);
