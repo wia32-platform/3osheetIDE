@@ -615,6 +615,25 @@ public class GetCode {
 
     }
 
+    /** Error text for a block with unfilled variables, or null when the block is complete. */
+    static String checkOperands(FBD fbd) {
+        if (fbd == null || fbd.instruction == null || fbd.instruction.operands == null || fbd.ld_unit == null
+                || fbd.ld_unit.code == null || fbd.ld_unit.code.length == 0
+                || Set.of("CALL", "FUNC", "RET").contains(fbd.instruction.name)) {
+            return null;
+        }
+        List<String> operands = new ArrayList<>();
+        for (String s : fbd.instruction.operands) {
+            operands.add(isNullOrEmpty(s) ? "" : s);
+        }
+        try {
+            requireOperands(fbd, fbd.ld_unit.code[0], operands);
+            return null;
+        } catch (IllegalStateException e) {
+            return e.getMessage();
+        }
+    }
+
     /** Stops the build when the block's code uses a variable that is not filled in. */
     private static void requireOperands(FBD fbd, String template, List<String> operands) {
         Set<String> missing = new LinkedHashSet<>();
