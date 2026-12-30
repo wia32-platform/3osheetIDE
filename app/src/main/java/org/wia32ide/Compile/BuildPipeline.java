@@ -72,6 +72,7 @@ public final class BuildPipeline {
         }
 
         boolean hasLdTask = false;
+        List<String> unfilled = new ArrayList<>();
         if (App.session().project.Tasks != null) {
             for (Task t : App.session().project.Tasks) {
                 if (t != null && "LD".equals(t.Type) && t.Program != null) {
@@ -84,6 +85,14 @@ public final class BuildPipeline {
                     List<org.wia32ide.FBD.FBD> taskFbds = t.getFBD(App.session().model);
                     if (taskFbds != null) {
                         fbdsLocal.addAll(taskFbds);
+                        int rung = 0;   // numbered as on the screen: from 00000 on every sheet
+                        for (org.wia32ide.FBD.FBD f : taskFbds) {
+                            String error = GetCode.checkOperands(f);
+                            if (error != null) {
+                                unfilled.add(String.format("Sheet %s, rung %05d. %s", t.Name, rung, error));
+                            }
+                            if ("ENRG".equals(f.instruction.name)) { rung++; }
+                        }
                     }
                 }
             }
@@ -91,6 +100,10 @@ public final class BuildPipeline {
 
         if (!hasLdTask) {
             throw new IllegalStateException("\n No LD task with a program to translate.");
+        }
+
+        if (!unfilled.isEmpty()) {
+            throw new IllegalStateException("\n" + String.join("\n", unfilled));
         }
 
         List<String>       TypesRes = new ArrayList<>();
