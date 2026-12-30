@@ -517,7 +517,9 @@ public class GetCode {
         }
 
         if ("CALL".equals(instrName) || "FUNC".equals(instrName) || "RET".equals(instrName)) {
-            operands = padOperands(operands, strCode);
+            operands = padOperands(operands, strCode);   // these have optional operands
+        } else {
+            requireOperands(fbd, strCode, operands);
         }
 
 
@@ -611,6 +613,24 @@ public class GetCode {
 
         return new TypeObjectCodeUnit(fbd.ld_unit.types, declarations, getFormat(code), defines, pasteto);
 
+    }
+
+    /** Stops the build when the block's code uses a variable that is not filled in. */
+    private static void requireOperands(FBD fbd, String template, List<String> operands) {
+        Set<String> missing = new LinkedHashSet<>();
+        Matcher m = INIT_PLACEHOLDER.matcher(template);
+        while (m.find()) {
+            int i = m.group(1) == null ? 0 : Integer.parseInt(m.group(1));
+            if (i < operands.size() && !operands.get(i).isEmpty()) {
+                continue;
+            }
+            String[] names = fbd.ld_unit.InParameter;
+            missing.add(names != null && i < names.length ? names[i] : "argument" + i);
+        }
+        if (!missing.isEmpty()) {
+            throw new IllegalStateException("Block " + fbd.instruction.name + ": fill in "
+                    + String.join(", ", missing) + " (right click on the block -> Vars)");
+        }
     }
 
     static String applyDataType(String code, org.wia32ide.LDscript.LDInstruction instr) {
